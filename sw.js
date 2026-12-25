@@ -1,6 +1,6 @@
 // Keeps the whole game on the device. The network answers first when it exists, so a new version arrives at once.
 // Only the recordings come from the device first: they are large. Give CACHE a new number when they change.
-const CACHE = "bestia-6";
+const CACHE = "bestia-8";
 const FILES = [
   "./", "index.html", "style.css", "app.js", "game.js", "duels.js", "figures.js", "touch.js", "sound.js",
   "data/en.json", "data/fr.json", "data/ar.json", "manifest.webmanifest", "icon.svg",

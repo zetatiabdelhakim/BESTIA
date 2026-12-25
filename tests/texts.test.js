@@ -30,7 +30,7 @@ test("Arabic: digits 0 to 9, Arabic punctuation, no letter lengthening except af
 
 test("the voice has a recording of everything it can say, and nothing else", () => {
   const avatars = Object.keys(read("en").avatars), animals = Object.keys(read("en").animals);
-  const spoken = /^\.(games|surprises|whatHappens|missions|forfeits|cat|say|animals)\.|^\.match\.mission(Done|Failed)$|^\.form\.(limit|catRefuses|noName)$/;
+  const spoken = /^\.(games|howToWin|surprises|whatHappens|missions|forfeits|cat|say|animals)\.|^\.match\.(mission(Done|Failed)|equal)$|^\.form\.(limit|catRefuses|noName)$/;
   const ids = Object.entries(texts.en).filter(([key]) => spoken.test(key) && !key.startsWith(".say.called.")).flatMap(([key, text]) => {
     const each = text.includes("{player}") ? avatars : text.includes("{animal}") ? animals : null;
     return each ? each.map(one => `${key}.${one}`.slice(1)) : key.slice(1);

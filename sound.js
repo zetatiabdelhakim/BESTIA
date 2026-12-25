@@ -1,7 +1,7 @@
 // sound.js: short, warm, physical sounds made with Web Audio, and the recorded voice of the referee.
 
-let audio, out, room, noise, purring;
-export const allowed = { sound: true, voice: true, character: "purring", vibration: true };
+let audio, out, room, noise;
+export const allowed = { sound: true, voice: true, vibration: true };
 
 // Browsers let a page play sound only after the first touch.
 export function unlock() {
@@ -22,7 +22,7 @@ function noiseOf(seconds, volumeAt) {
   return buffer;
 }
 
-// ---------- Three instruments: something you strike, a skin, and a brush ----------
+// ---------- Three instruments: a small wooden bar, a drop of water, and a brush ----------
 
 // Everything sounds in the same small room, so nothing feels like a machine.
 function envelope(volume, attack, length, at) {
@@ -34,17 +34,23 @@ function envelope(volume, attack, length, at) {
   gain.connect(room);
   return { gain, start, stop: start + length + 0.02 };
 }
-function skin(from, to, length, volume = 0.5, type = "sine", at = 0) {
-  const { gain, start, stop } = envelope(volume, 0.003, length, at);
-  const wave = new OscillatorNode(audio, { type, frequency: from });
+// A round sound that slides from one pitch to another.
+function drop(from, to, length, volume = 0.4, at = 0) {
+  const { gain, start, stop } = envelope(volume, 0.006, length, at), wave = new OscillatorNode(audio, { frequency: from });
   wave.frequency.setValueAtTime(from, start);
-  wave.frequency.exponentialRampToValueAtTime(to, start + length * 0.5);
+  wave.frequency.exponentialRampToValueAtTime(to, start + length * 0.6);
   wave.connect(gain);
   wave.start(start);
   wave.stop(stop);
+  return { wave, start };
+}
+// Like a marimba: a warm note, and two high ones that die at once. Note 0 is C. All the notes of the game go together.
+function pluck(note, length = 0.5, volume = 0.4, at = 0) {
+  const pitch = 261.6 * 2 ** (note / 12);
+  for (const [times, loud, long] of [[1, 1, 1], [3.98, 0.22, 0.32], [9.2, 0.05, 0.12]]) if (pitch * times < 9000) drop(pitch * times, pitch * times, length * long, volume * loud, at);
 }
 function brush(frequency, end, length, volume = 0.3, q = 1, at = 0) {
-  const { gain, start, stop } = envelope(volume, Math.min(0.006, length / 4), length, at);
+  const { gain, start, stop } = envelope(volume, length / 3, length, at);
   const source = new AudioBufferSourceNode(audio, { buffer: noise, loop: true });
   const filter = new BiquadFilterNode(audio, { type: "bandpass", frequency, Q: q });
   filter.frequency.setValueAtTime(frequency, start);
@@ -53,62 +59,40 @@ function brush(frequency, end, length, volume = 0.3, q = 1, at = 0) {
   source.start(start, Math.random() * 0.5);
   source.stop(stop);
 }
-// A real object rings with several notes at once, and the high ones die first. No two strikes are the same.
-const MATTER = { wood: [1, 2.57, 4.95, 7.6], bar: [1, 3.93, 9.2], metal: [1, 1.48, 2.09, 2.56, 3.93, 5.2] };
-function strike(matter, frequency, length, volume = 0.4, at = 0) {
-  const tune = frequency * (1 + (Math.random() - 0.5) * 0.012);
-  MATTER[matter].forEach((ratio, i) => skin(tune * ratio, tune * ratio, length / (1 + i * (matter === "metal" ? 0.35 : 1.4)), volume / (1 + i * 1.7), "sine", at));
-  brush(Math.min(9000, frequency * 9), frequency * 4, 0.018, volume * 0.5, 0.8, at);
-}
-const each = (times, sound) => times.forEach(at => sound(at + Math.random() * 0.008));
+const tune = (notes, every, length, volume) => notes.forEach((note, i) => pluck(note, length, volume, i * every));
 
-// A phone has a small speaker and can't play the deepest notes, so each low sound has some wood on top.
+const LADDER = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28]; // every note of it sounds happy after the others
 const SOUNDS = {
-  drum: () => { skin(175, 74, 0.42, 0.75); skin(330, 170, 0.16, 0.35); strike("wood", 460, 0.14, 0.6); },
-  go: () => { skin(150, 46, 0.8, 0.95); skin(300, 110, 0.4, 0.45); strike("wood", 370, 0.24, 0.5); brush(1600, 300, 0.16, 0.3, 0.7); },
-  paw: (step = 0) => { const up = 2 ** (step / 12); skin(230 * up, 100 * up, 0.15, 0.6); strike("wood", 390 * up, 0.1, 0.55); brush(900, 320, 0.06, 0.5, 0.7); },
-  caught: () => { skin(210, 92, 0.16, 0.55); strike("bar", 988, 0.22, 0.2); strike("bar", 1319, 0.3, 0.2, 0.055); },
-  came: () => each([0, 0.045, 0.085], at => brush(3400, 4300, 0.02, 0.4, 4, at)),
-  half: () => { strike("wood", 196, 0.14, 0.45); strike("wood", 147, 0.2, 0.45, 0.1); },
-  scratch: () => each([0, 0.08, 0.16], at => { brush(4600, 1500, 0.13, 0.75, 1.2, at); brush(1500, 520, 0.12, 0.6, 2.4, at); }),
-  tail: () => { skin(104, 38, 0.6, 0.95); brush(520, 150, 0.16, 0.9, 0.7); strike("wood", 390, 0.22, 0.85); },
-  tap: () => strike("wood", 430, 0.08, 0.24),
-  win: () => { [0, 4, 7, 12].forEach((step, i) => strike("bar", 220 * 2 ** (step / 12), 1.3, 0.24, i * 0.1)); skin(110, 55, 0.9, 0.5); },
-  card: () => { brush(1100, 3200, 0.1, 0.35, 0.6); brush(600, 260, 0.05, 0.7, 0.7, 0.09); strike("wood", 280, 0.1, 0.36, 0.09); },
-  press: () => { strike("wood", 350, 0.09, 0.4); skin(150, 90, 0.09, 0.3); },
-  note: (n = 0) => strike("bar", [262, 330, 392, 523][n], 1, 0.5),
-  growl: () => each([0, 0.045, 0.09, 0.135, 0.18, 0.225, 0.27, 0.315], at => { skin(110, 70, 0.06, 0.5, "sawtooth", at); brush(520, 300, 0.05, 0.8, 1.6, at); }),
-  clockwork: () => each([0, 0.05, 0.1, 0.15, 0.2, 0.25], at => strike("metal", 1900, 0.05, 0.13, at)),
-  life: () => { strike("wood", 262, 0.2, 0.45); strike("wood", 175, 0.34, 0.5, 0.11); skin(120, 50, 0.4, 0.5, "sine", 0.11); },
-  rope: (step = 0) => { const up = 2 ** (step / 6); each([0, 0.03, 0.055, 0.075, 0.09], at => brush(480 * up, 620 * up, 0.035, 1.3, 6, at)); skin(130 * up, 90 * up, 0.16, 0.4); strike("wood", 420 * up, 0.12, 0.35); },
-  freeze: () => { strike("metal", 740, 1.1, 0.34); skin(150, 60, 0.4, 0.6); },
-  turn: () => { strike("bar", 392, 0.4, 0.2); strike("bar", 587, 0.5, 0.2, 0.09); },
+  drum: (step = 0) => { pluck([0, 4, 7][step], 0.6, 0.55); drop(180, 90, 0.18, 0.35); },
+  go: () => { tune([12, 16, 19, 24], 0.035, 0.8, 0.27); drop(200, 100, 0.25, 0.4); },
+  paw: (score = 0) => { const pitch = 300 * 2 ** (LADDER[Math.round(score)] / 12); drop(pitch, pitch * 1.7, 0.12, 0.9); pluck(LADDER[Math.round(score)], 0.26, 0.26); },
+  caught: () => tune([16, 21, 28], 0.055, 0.5, 0.26),
+  came: () => tune([28, 31], 0.07, 0.12, 0.2),
+  half: () => { drop(420, 370, 0.18, 0.36); drop(310, 220, 0.38, 0.38, 0.2); }, // "uh-oh"
+  scratch: () => [0, 0.09, 0.18].forEach(at => brush(3200, 1300, 0.15, 0.6, 1.1, at)),
+  tail: () => { drop(170, 75, 0.3, 0.6); pluck(-5, 0.3, 0.3); },
+  win: () => { [[12, 0], [16, 0.11], [19, 0.22], [24, 0.36], [19, 0.5], [24, 0.62], [28, 0.62]].forEach(([note, at]) => pluck(note, at < 0.6 ? 0.45 : 1.3, 0.27, at)); pluck(0, 0.9, 0.3, 0.62); },
+  card: () => { brush(900, 2600, 0.14, 0.3, 0.7); pluck(7, 0.22, 0.26, 0.09); },
+  press: () => { drop(330, 470, 0.11, 0.8); pluck(0, 0.22, 0.32); },
+  note: (n = 0) => pluck([0, 4, 7, 12][n], 1.2, 0.42),
+  boing: () => { // a spring: the pitch trembles, less and less
+    const { wave, start } = drop(260, 175, 0.6, 0.5), swing = new GainNode(audio, { gain: 70 }), shaking = new OscillatorNode(audio, { type: "triangle", frequency: 15 });
+    swing.gain.setValueAtTime(70, start);
+    swing.gain.linearRampToValueAtTime(0, start + 0.55);
+    shaking.connect(swing).connect(wave.frequency);
+    shaking.start(start);
+    shaking.stop(start + 0.62);
+  },
+  clockwork: () => tune([31, 28, 31, 28, 24], 0.055, 0.09, 0.2),
+  life: () => { pluck(7, 0.35, 0.32); pluck(4, 0.35, 0.32, 0.13); drop(262, 196, 0.5, 0.36, 0.27); },
+  rope: (step = 0) => { const pitch = 190 * 2 ** (step / 8); drop(pitch, pitch * 1.6, 0.2, 0.7); pluck(LADDER[Math.min(6, Math.round(step))], 0.25, 0.25); },
+  freeze: () => tune([36, 31, 28, 24, 31], 0.05, 1, 0.19),
+  turn: () => tune([7, 12], 0.1, 0.45, 0.34),
+  lull: (step = 0) => pluck([0, 7, 4, 9, 7, 2, 4, 0][(step >> 1) % 8], 2.6, 0.2),
 };
 
 export function play(name, ...options) {
   if (audio && allowed.sound) SOUNDS[name](...options);
-}
-
-// A cat purrs about 25 times per second, and a little lower when he breathes in.
-function throat() {
-  const beat = new OscillatorNode(audio, { type: "sawtooth", frequency: 25 }), breath = new OscillatorNode(audio, { frequency: 0.36 });
-  breath.connect(new GainNode(audio, { gain: 3 })).connect(beat.frequency);
-  const source = new AudioBufferSourceNode(audio, { buffer: noise, loop: true }), chopped = new GainNode(audio, { gain: 0.5 }), gain = new GainNode(audio, { gain: 0.0001 });
-  beat.connect(new GainNode(audio, { gain: 0.5 })).connect(chopped.gain);
-  source.connect(new BiquadFilterNode(audio, { type: "lowpass", frequency: 420, Q: 2 })).connect(chopped).connect(gain).connect(out);
-  const nodes = [source, beat, breath];
-  for (const node of nodes) node.start();
-  return { beat, breath, gain, nodes };
-}
-export function purr(on) {
-  if (purring) {
-    purring.gain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.3);
-    for (const node of purring.nodes) node.stop(audio.currentTime + 1.5);
-    purring = null;
-  }
-  if (!on || !audio || !allowed.sound) return;
-  purring = throat();
-  purring.gain.gain.setTargetAtTime(0.9, audio.currentTime, 0.8);
 }
 
 export const vibrate = pattern => { if (allowed.vibration) navigator.vibrate?.(pattern); };
@@ -116,15 +100,8 @@ export const vibrate = pattern => { if (allowed.vibration) navigator.vibrate?.(p
 // ---------- The voice: one pack of recordings per language ----------
 // voice/en.bin holds every sentence, one after the other. voice/en.json says where each one is: [first byte, bytes, seconds].
 
-const PAUSE = 0.12;
-// The same recordings, three moods. A slower voice is also deeper. `purr` is how much he purrs while he speaks.
-const CHARACTERS = {
-  calm: { speed: 1, warmth: 0, purr: 0, rage: 0 },
-  purring: { speed: 0.95, warmth: 1.5, purr: 0.4, rage: 0 },
-  beast: { speed: 0.86, warmth: 2, purr: 0.25, rage: 3 },
-};
 const packs = {};
-let language, pack, sentence = 0, speaking = [], lips;
+let language, pack, sentence = 0, speaking = [], lips, quietAt = 0;
 
 export async function setLanguage(code) {
   hush();
@@ -141,46 +118,37 @@ function recording(from, id) {
   return from.ready[id] ??= audio.decodeAudioData(from.bytes.slice(first, first + length));
 }
 
-// The way from a recording to the speaker. Gives where to connect it.
-function mouth({ warmth, purr: amount, rage }, seconds) {
-  const voice = new BiquadFilterNode(audio, { type: "lowshelf", frequency: 200, gain: warmth });
-  const end = rage ? new WaveShaperNode(audio, { curve: Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * rage) * 0.45), oversample: "2x" }) : new GainNode(audio);
-  lips = new GainNode(audio);
-  voice.connect(end).connect(lips).connect(out);
-  if (amount) { // the low half of the voice trembles, and he purrs softly under it
-    const { beat, gain, nodes } = throat(), tremble = new GainNode(audio, { gain: -amount / 2 }), now = audio.currentTime;
-    beat.connect(new GainNode(audio, { gain: amount / 2 })).connect(tremble.gain);
-    voice.connect(new BiquadFilterNode(audio, { type: "lowpass", frequency: 900 })).connect(tremble).connect(end);
-    gain.gain.setTargetAtTime(amount * 0.35, now, 0.08);
-    gain.gain.setTargetAtTime(0.0001, now + seconds, 0.12);
-    for (const node of nodes) node.stop(now + seconds + 0.6);
-    speaking.push(...nodes);
-  }
-  return voice;
-}
-
-// Says these sentences at once, instead of what was being said. Gives the seconds it takes, or 0 when nobody can say it.
-export function say(...ids) {
+// Says these sentences at once, instead of what was being said. A number between them is a pause, in seconds.
+// Gives the seconds until the end of the last pause, or 0 when nobody can say it.
+export function say(...steps) {
   hush();
   if (!audio || !allowed.voice || !pack) return 0;
-  const { index } = pack, known = ids.filter(id => index[id]), mine = sentence, character = CHARACTERS[allowed.character];
-  const lasts = id => index[id][2] / character.speed + PAUSE, seconds = known.reduce((sum, id) => sum + lasts(id), 0);
-  Promise.all(known.map(id => recording(pack, id))).then(recordings => {
+  const { index } = pack, mine = sentence, lines = [];
+  let seconds = 0;
+  for (const step of steps.filter(step => typeof step === "number" || index[step])) {
+    if (typeof step !== "number") lines.push({ id: step, at: seconds });
+    seconds += typeof step === "number" ? step : index[step][2];
+  }
+  quietAt = audio.currentTime + seconds;
+  Promise.all(lines.map(({ id }) => recording(pack, id))).then(recordings => {
     if (mine !== sentence) return;
-    const voice = mouth(character, seconds);
-    let start = audio.currentTime + 0.01;
-    recordings.forEach((buffer, i) => {
-      const source = new AudioBufferSourceNode(audio, { buffer, playbackRate: character.speed });
-      source.connect(voice);
-      source.start(start);
-      start += lasts(known[i]);
-      speaking.push(source);
+    const start = audio.currentTime + 0.01;
+    lips = new GainNode(audio);
+    lips.connect(out);
+    speaking = recordings.map((buffer, i) => {
+      const source = new AudioBufferSourceNode(audio, { buffer });
+      source.connect(lips);
+      source.start(start + lines[i].at);
+      return source;
     });
   });
   return seconds;
 }
+// The seconds until he has finished.
+export const stillSaying = () => audio ? Math.max(0, quietAt - audio.currentTime) : 0;
 export function hush() {
   sentence += 1;
+  quietAt = 0;
   lips?.gain.setTargetAtTime(0, audio.currentTime, 0.012); // he closes his mouth, without a click
   for (const node of speaking) node.stop(audio.currentTime + 0.08);
   speaking = [];

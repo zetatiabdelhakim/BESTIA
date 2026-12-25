@@ -87,29 +87,30 @@ small { font-size: 16px; color: var(--ash); }
 /* ---------- Home ---------- */
 .home {
   min-height: 100dvh; max-width: 620px; margin-inline: auto;
-  padding: calc(clamp(10px, 4dvh - 8px, 36px) + var(--safe-top)) 20px calc(8px + var(--safe-bottom));
-  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  padding: calc(clamp(18px, 5dvh, 56px) + var(--safe-top)) 24px calc(12px + var(--safe-bottom));
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   text-align: center;
 }
-.title .wordmark { display: block; height: clamp(34px, 6.6dvh, 74px); margin-inline: auto; }
-.tagline { font-size: clamp(17px, 2.6dvh, 24px); color: var(--ash); margin-block-start: 6px; }
-.arabic-name { display: none; font: 700 clamp(18px, 3dvh, 28px)/1.5 var(--display); }
-:lang(ar) .arabic-name { display: block; line-height: 1.3; }
-:lang(ar) .tagline { margin-block-start: 0; line-height: 1.25; }
-:lang(ar) .player .seal { width: clamp(72px, 23dvh - 49px, 190px); }
-:lang(ar) .title .wordmark { height: clamp(28px, 6dvh, 74px); }
+.title .wordmark { display: block; height: clamp(24px, 4.2dvh, 50px); margin-inline: auto; }
+.tagline { font-size: clamp(16px, 2.3dvh, 22px); color: var(--ash); margin-block-start: clamp(4px, 1dvh, 10px); }
+.arabic-name { display: none; font: 700 clamp(17px, 2.6dvh, 26px)/1.3 var(--display); }
+:lang(ar) .arabic-name { display: block; }
+:lang(ar) .tagline { margin-block-start: 0; }
 
-/* The table is already the floor: one player up, one player down, the cat on the line between them. */
-.table { display: grid; grid-template-rows: auto auto auto; flex: 1; align-content: center; }
-.player { display: flex; align-items: center; gap: 16px; min-width: 0; max-width: 100%; text-align: start; }
-.player .seal { flex: none; width: clamp(72px, 23dvh - 43px, 190px); transition: transform .2s var(--weight); }
+/* The two players face each other, with their score between them. */
+.table { display: flex; justify-content: center; align-items: flex-start; gap: clamp(10px, 5vw, 48px); --seal: clamp(72px, min(13dvh, 23vw), 150px); }
+.player { display: grid; justify-items: center; gap: clamp(6px, 1.4dvh, 14px); width: 110px; min-width: 0; }
+.player .seal { width: var(--seal); transition: transform .2s var(--weight); }
 .player:active .seal { transform: scale(.95); }
-.player .name { font-size: clamp(26px, 4.4dvh, 44px); }
-.player.one { justify-self: start; }
-.player.two { justify-self: end; flex-direction: row-reverse; text-align: end; }
-.cat-place { position: relative; display: block; width: 100%; margin-block: -2.6dvh 1.4dvh; --ground: var(--wine); }
-.cat-place .cat { display: block; height: clamp(50px, 15dvh - 23px, 130px); margin-inline: auto; overflow: visible; }
-.cat-place::after { content: ""; position: absolute; inset-inline: 0; bottom: 5.500%; height: 2px; background: linear-gradient(90deg, transparent, var(--line) 12%, var(--ivory) 42%, var(--ivory) 58%, var(--line) 88%, transparent); z-index: -1; }
+.player .name { font-size: clamp(19px, 3.1dvh, 32px); }
+.versus { display: grid; place-items: center; min-width: 66px; height: var(--seal); font: 700 clamp(20px, min(3.9dvh, 6.4vw), 42px)/1 var(--display); white-space: nowrap; }
+
+/* The cat sleeps on the Play button. What he says stands just above him. */
+.start { display: grid; justify-items: center; }
+.story { min-height: 2.6em; margin-block: clamp(4px, 1.6dvh, 18px) 4px; display: grid; align-items: end; font-size: clamp(16px, 2.5dvh, 23px); line-height: 1.3; text-wrap: balance; }
+.cat-place { position: relative; z-index: 1; display: block; --tall: clamp(46px, 8.7dvh, 100px); margin-block-end: calc(var(--tall) * -.0625); padding-inline: 12px; --ground: var(--wine); }
+.cat-place .cat { display: block; height: var(--tall); overflow: visible; }
+.cat-place .perch { display: none; }
 .cat .back { transform-box: fill-box; transform-origin: 50% 100%; }
 .cat.asleep .back { animation: breathe 4.6s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scaleY(1.055); } }
@@ -119,18 +120,17 @@ small { font-size: 16px; color: var(--ash); }
 .peeking .peek { opacity: 1; transform: none; transition: transform .35s var(--calm), opacity .05s; }
 .peeking .shut { opacity: 0; }
 
-.story { min-height: 1.4em; font-size: clamp(18px, 2.8dvh, 24px); text-wrap: balance; }
 .lengths { display: flex; justify-content: center; gap: 4px; }
 .lengths label { position: relative; cursor: pointer; }
 .lengths input { position: absolute; inset: 0; opacity: 0; }
-.lengths span { display: grid; place-items: center; min-width: 72px; height: clamp(38px, 6.6dvh, 54px); font: 700 26px/1 var(--display); color: #8C7A77; border-block-end: 2px solid transparent; }
-.lengths :checked + span { color: var(--ivory); font-size: 34px; border-color: var(--ivory); }
+.lengths span { display: grid; place-items: center; min-width: 72px; height: clamp(38px, 6.2dvh, 54px); font: 700 clamp(22px, 3dvh, 32px)/1 var(--display); color: #8C7A77; border-block-end: 2px solid transparent; }
+.lengths :checked + span { color: var(--ivory); font-size: clamp(28px, 3.9dvh, 42px); border-color: var(--ivory); }
 .lengths :focus-visible + span { outline: 2px solid var(--ivory); }
-.estimate { color: var(--ash); font-size: 17px; margin-block: 4px 8px; }
-.start .main { width: 100%; max-width: 420px; min-height: clamp(50px, 9dvh, 76px); margin-block-end: 5px; }
-.links { display: flex; justify-content: center; gap: 28px; }
+.estimate { color: var(--ash); font-size: clamp(16px, 2.2dvh, 23px); margin-block-start: 6px; }
+.start .main { width: 100%; max-width: 420px; min-height: clamp(52px, 8.8dvh, 76px); }
+.links { display: flex; justify-content: center; gap: 32px; }
 .links button { min-height: 40px; padding-inline: 8px; color: var(--ivory); }
-.made { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 15px; color: var(--ash); }
+.made { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: clamp(14px, 1.7dvh, 18px); color: var(--ash); }
 .infinity { width: 32px; fill: none; stroke: #8D8583; stroke-width: 1.2; }
 .infinity .light { stroke: var(--ivory); stroke-dasharray: 9 91; animation: travel 7s linear infinite; }
 @keyframes travel { to { stroke-dashoffset: -100; } }
@@ -397,8 +397,11 @@ details .segments { margin-block-end: 16px; }
 .game b { font-weight: 700; }
 .motion { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; margin-block: 4px; }
 .position { font-size: clamp(16.5px, 2.6dvh, 28px); line-height: 1.2; }
-.surprising .turns > * { animation: turns 6.4s infinite; }
-.surprising .turns .surprise { animation-delay: -3.2s; }
+/* Each thing appears when the cat says it. At the end, the game and the surprise take turns. */
+.ready :is(.game, .surprise, .finger) { opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .5s var(--calm); }
+.show-game:not(.show-surprise) .game, .show-surprise .surprise, .show-finger .finger { opacity: 1; transform: none; }
+.show-finger.surprising .turns > * { transform: none; animation: turns 6.4s infinite; }
+.show-finger.surprising .turns .game { animation-delay: -3.2s; }
 @keyframes turns { 0%, 44% { opacity: 1; } 50%, 94% { opacity: 0; } 100% { opacity: 1; } }
 .surprise .scratch-mark { display: inline-block; vertical-align: -.1em; }
 .finger { display: flex; align-items: center; gap: 12px; margin-block-start: 8px; min-height: 40px; font-size: clamp(17px, 2.6dvh, 28px); }
@@ -585,7 +588,7 @@ details .segments { margin-block-end: 16px; }
 /* ---------- Tablets and computers ---------- */
 @media (min-width: 700px) {
   body { font-size: 20px; }
-  .home { max-width: 760px; }
+  .player { width: 190px; }
   .seals { grid-template-columns: repeat(4, 1fr); }
   .three:not(.wide) div { height: 260px; }
   .main { min-height: 68px; font-size: 28px; }
@@ -613,12 +616,7 @@ details .segments { margin-block-end: 16px; }
   .mark { width: 190px; height: 190px; margin: -95px; }
 }
 @media (min-width: 900px) and (orientation: landscape) {
-  .home { max-width: 1320px; }
-  .table { grid-template: auto / minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; }
-  .player, .player.two { flex-direction: column; justify-self: center; text-align: center; gap: 12px; }
-  .player .seal { width: clamp(150px, 30dvh, 300px); }
-  .cat-place { margin: 0; align-self: center; }
-  .cat-place .cat { height: clamp(100px, 19dvh, 190px); }
+  .table { --seal: clamp(104px, 17dvh, 190px); gap: 56px; }
   .page { height: auto; max-height: 100dvh; margin-block: auto; border-radius: 6px; padding-inline: 40px; }
   .sheet { margin-block: auto; border-radius: 6px; padding-inline: 32px; }
   .seals { grid-template-columns: repeat(6, 1fr); }

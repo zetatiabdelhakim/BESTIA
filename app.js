@@ -3,7 +3,7 @@ import { ANIMALS, STRENGTHS, CRAZINESS, MISSIONS, SURPRISES, dealCards, valueOf,
 import { createDuel, raceTarget, catSize } from "./duels.js";
 import { FIGURES, FIGURE_STRENGTHS, playFigure, playDuelScene } from "./figures.js";
 import { watchFloor, holdButton, touchOrHold } from "./touch.js";
-import { allowed, unlock, play, purr, vibrate, say, hush, setLanguage } from "./sound.js";
+import { allowed, unlock, play, vibrate, say, stillSaying, hush, setLanguage } from "./sound.js";
 
 const LANGUAGES = { en: "English", fr: "Français", ar: "العربية" };
 const AVATARS = ["lion", "wolf", "eagle", "fox", "owl", "panther", "bull", "horse", "gazelle", "falcon", "shark", "snake"];
@@ -32,7 +32,7 @@ const firstLanguage = () => ["fr", "ar"].find(code => navigator.language.startsW
 let house = read("bestia.house", newHouse());
 let settings = read("bestia.settings", {
   language: firstLanguage(),
-  length: 11, craziness: "funny", rest: "normal", forfeits: true, voice: true, character: "purring", sound: true, vibration: true, quiet: false,
+  length: 11, craziness: "funny", rest: "normal", forfeits: true, voice: true, sound: true, vibration: true, quiet: false,
 });
 const saveHouse = () => write("bestia.house", house);
 const saveSettings = () => write("bestia.settings", settings);
@@ -112,15 +112,14 @@ function showHome() {
   const players = tonight(), colors = colorsOf(players);
   for (const slot of [0, 1]) {
     const button = document.querySelector(`.player[data-slot="${slot}"]`), player = players[slot];
-    button.innerHTML = player ? `${seal(player, colors[slot])}<span class="name"><bdi>${safe(player.name)}</bdi></span>` : emptySeal;
+    button.innerHTML = player ? `${seal(player, colors[slot])}<span class="name" dir="auto">${safe(player.name)}</span>` : emptySeal;
     button.setAttribute("aria-label", player ? spoken("home.change", player) : spoken("home.choose"));
   }
-  $("story").innerHTML = players.every(Boolean) ? storyOf(...players) : "";
+  const [a, b] = players, result = a && b && resultOf(a, b), [x, y] = result || [0, 0];
+  $("versus").innerHTML = a && b ? `<bdi dir="${document.dir}">${x} – ${y}</bdi>` : "";
+  $("versus").setAttribute("aria-label", a && b ? spoken("home.score", { a: a.name, x, y, b: b.name }) : "");
+  $("story").innerHTML = a && b && !result ? t("home.never") : "";
   showLengths();
-}
-function storyOf(a, b) {
-  const result = resultOf(a, b);
-  return result ? t("home.score", { a: a.name, x: result[0], y: result[1], b: b.name }) : t("home.never");
 }
 // Each duel takes about 50 seconds, and then comes the rest.
 const minutesOf = length => Math.round(4.5 + length * (50 + RESTS[settings.rest]) / 60);
@@ -169,7 +168,7 @@ function showHouse() {
     <p class="hint">${t(managing ? "house.manage" : "house.hint")}</p>
     <div class="seals">
       ${house.players.map(p => `<button class="member ${!managing && p.id === here ? "chosen" : ""}" data-id="${p.id}" aria-label="${safe(p.name)}">
-        ${seal(p)}<span class="name"><bdi>${safe(p.name)}</bdi></span></button>`).join("")}
+        ${seal(p)}<span class="name" dir="auto">${safe(p.name)}</span></button>`).join("")}
       ${house.players.length < MOST_PLAYERS ? `<button class="member add" ${label("house.add")}>${emptySeal}</button>` : ""}
     </div>`;
   for (const button of $("house").querySelectorAll("[data-id]")) {
@@ -343,7 +342,6 @@ function showSettings() {
       <fieldset class="segments"><legend>${t("settings.rest")}</legend>${Object.keys(RESTS).map(r => choice("rest", r, t(`settings.rests.${r}`), r === settings.rest)).join("")}</fieldset>
       ${toggle("forfeits", t("settings.forfeitsMore"))}
       ${toggle("voice")}
-      <fieldset class="segments"><legend>${t("settings.character")}</legend>${["calm", "purring", "beast"].map(c => choice("character", c, t(`settings.characters.${c}`), c === settings.character)).join("")}</fieldset>
       ${toggle("sound")}
       ${navigator.vibrate ? toggle("vibration") : ""}
       ${toggle("quiet", t("settings.quietMore"))}
@@ -359,7 +357,7 @@ function showSettings() {
     saveSettings();
     useSettings();
     if (target.name === "language") { useLanguage(target.value); showSettings(); $("settings").querySelector(`[value="${target.value}"]`).focus(); }
-    if (["voice", "character"].includes(target.name)) say("cat.poked.3"); // an example at once
+    if (target.name === "voice") say("cat.poked.3"); // an example at once
     showHome();
   };
 }
@@ -452,6 +450,8 @@ const frames = job => untilLeft(done => {
   });
 });
 const wait = seconds => frames(passed => (seconds -= passed) <= 0);
+// The cat speaks slowly. He says it, and the match goes on only after his last pause. `least` is for a match without his voice.
+const tell = (least, ...steps) => wait(Math.max(least, say(...steps)));
 const bothTouching = () => frames(() => fingers[0] && fingers[1]);
 
 // ---------- The match: the floor ----------
@@ -552,7 +552,7 @@ async function startMatch() {
 async function enterMatch(beginning) {
   document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
   const leaving = new AbortController();
-  match = { ...beginning, favorite: 0, paused: false, left: leaving.signal, leave: () => leaving.abort() };
+  match = { ...beginning, told: new Set(), favorite: 0, paused: false, left: leaving.signal, leave: () => leaving.abort() };
   $("home").hidden = true;
   arena.hidden = false;
   history.pushState({ match: true }, "");
@@ -683,14 +683,12 @@ async function openFinal() {
   await wait(0.5);
   play("scratch");
   vibrate([60, 60, 60]);
-  say("say.final", called("call", 0), called("against", 1));
-  await wait(4.6);
+  await tell(4.6, 0.4, "say.final", 0.9, called("call", 0), 0.4, called("against", 1), 0.9);
 }
 
 function goHome() {
   match = null;
   forgetMatch();
-  purr(false);
   hush();
   awake?.release?.().catch(() => {});
   arena.hidden = true;
@@ -705,7 +703,7 @@ function goHome() {
 // Two different missions, that the animals of tonight make possible.
 function dealMissions(players) {
   const animals = Object.keys(ANIMALS).filter(a => players.every(p => p.strength[a] !== "off") && !(settings.quiet && a === "cheetah"));
-  const possible = Object.keys(MISSIONS).filter(m => animals.some(animal => MISSIONS[m](Array(3).fill({ won: true, animal, surprise: "noise" }))) || m === "loseFirst");
+  const possible = Object.keys(MISSIONS).filter(m => animals.some(animal => MISSIONS[m](Array(3).fill({ won: true, animal, surprise: "serious" }))) || m === "loseFirst");
   const first = pick(possible);
   return [first, pick(possible.filter(m => m !== first))];
 }
@@ -750,13 +748,12 @@ async function revealMissions() {
       `<div class="sitting ${side ? "to-top" : ""}">${cat("awake")}</div>`);
     arena.classList.add("told");
     play("card");
-    await wait(Math.max(3, 0.6 + say(called("reveal", side), `missions.${mission}`)));
+    await tell(3, called("reveal", side), 0.7, `missions.${mission}`, 0.9);
     arena.classList.add("commented");
     if (isDone) match.sides[side].score++;
     play(isDone ? "scratch" : "half");
     tapTail(true);
-    say(`match.${result}`);
-    await wait(2.6);
+    await tell(2.6, `match.${result}`, 1);
   }
   match.step = "end";
   saveMatch();
@@ -808,7 +805,8 @@ async function pickCard(chooser, news, cards, look = "") {
 
 // ---------- Get ready ----------
 
-// The voice says everything. On the screen, the game and the surprise take turns, so that the figure stays large.
+// The cat presents the duel one thing at a time, with a pause after each, and each thing appears when he says it:
+// the animal, the game, the surprise, and only then the fingers. He explains a game or a surprise once per match.
 async function getReady({ animal, game, surprise, toWin }) {
   const goal = side => game === "race" ? live("match.target", { n: raceTarget(animal, strengthOf(side, animal), helpOf(side, animal)) }) : live(toWin ? "match.equal" : `howToWin.${game}`);
   setStage(`ready ${surprise ? "surprising" : ""}`, side => `
@@ -824,14 +822,25 @@ async function getReady({ animal, game, surprise, toWin }) {
     playFigure(inHalf(side, ".motion"), animal, figureOf(animal, strengthOf(side, animal)), true);
   }
   look(match.favorite);
-  say(`animals.${animal}`, `games.${game}`, ...(surprise ? ["say.surprise", `surprises.${surprise}`, `whatHappens.${surprise}`] : []), "say.ready");
+  const show = thing => arena.classList.add(`show-${thing}`), isNew = thing => !match.told.has(thing) && match.told.add(thing);
+  await wait(stillSaying()); // a card can be chosen before the end of his sentence
+  await tell(1.6, 0.3, `animals.${animal}`, 0.9);
+  show("game");
+  play("card");
+  await tell(2.2, 0.3, `games.${game}`, 0.8, ...(isNew(game) ? [toWin ? "match.equal" : `howToWin.${game}`, 1] : []));
+  if (surprise) {
+    show("surprise");
+    play("scratch");
+    await tell(3.4, 0.5, "say.surprise", 1.1, `surprises.${surprise}`, 0.9, ...(isNew(surprise) ? [`whatHappens.${surprise}`, 1.1] : []));
+  }
+  show("finger");
   onFingers = () => HALVES.forEach(side => {
     half(side).classList.toggle("touched", fingers[side] > 0);
     inHalf(side, ".finger span").innerHTML = fingers[side] ? live("match.waiting", { name: nameOf(1 - side) }) : live("match.finger");
   });
   onTouch = () => { play("paw"); vibrate(12); };
   onFingers();
-  await bothTouching();
+  await Promise.all([bothTouching(), tell(0.6, "say.ready", 0.4)]);
 }
 
 // 3, 2, 1. Lifting the finger before the end is a false start, and the cat counts again.
@@ -843,16 +852,16 @@ async function countDown() {
     const line = lineOf("cat.falseStart");
     wakeUp();
     play("half");
-    say(line);
-    call(live(line), 2);
-    await wait(2);
+    const seconds = Math.max(2, say(line, 0.6));
+    call(live(line), seconds);
+    await wait(seconds);
   }
 }
 async function countThree() {
   for (const n of [3, 2, 1]) {
     call(`<bdi>${n}</bdi>`, 0);
     for (const node of arena.querySelectorAll(".call span")) pop(node, 1.35);
-    play("drum");
+    play("drum", 3 - n);
     say(`say.count.${n}`);
     tapTail();
     let left = 1, lifted = 0;
@@ -912,7 +921,7 @@ async function playDuel({ animal, game, surprise = null, animals, toWin }) {
       button.addEventListener("pointerdown", () => { if (!match.paused && !match.resuming) duel.game.answer(duel, side, Number(button.dataset.more)); });
   }
   onTouch = (side, point) => {
-    if (match.resuming || duel.result) return;
+    if (!duel.begun || match.resuming || duel.result) return; // before "Go!" a touch does nothing
     leaveMark(side, point);
     count(side, "touches");
     if (game !== "echo") {
@@ -926,9 +935,13 @@ async function playDuel({ animal, game, surprise = null, animals, toWin }) {
   showScores(duel);
   HALVES.forEach(side => paintTiles(duel, side));
   if (game === "clock") {
-    await wait(Math.max(2.4, 0.3 + announce("clock", 2.4, { n: duel.goal }, `say.clock.${duel.goal}`)));
+    await wait(Math.max(2.4, announce("clock", 2.4, { n: duel.goal }, `say.clock.${duel.goal}`, 0.6)));
   }
-  if (!["paw", "prove"].includes(game)) shoutGo(); // these two begin with their own words
+  if (!["paw", "prove"].includes(game)) { // these two begin with their own words
+    await frames(() => !match.resuming && !stillSaying());
+    if (!duel.result && !duel.begun) shoutGo(); // after a pause, he has already said it
+  }
+  duel.begun = true;
   const follow = follower(duel);
   await frames(passed => {
     if (match.resuming) return false;
@@ -971,7 +984,7 @@ function follower(duel) {
     if (duel.game.follow) for (const side of HALVES) spots[side].style.translate = `${duel.spots[side].x}px ${duel.spots[side].y}px`;
     // The last three seconds of a break are heard.
     const left = Math.ceil(duel.breakLeft);
-    if (left !== breakShown && left > 0 && left <= 3) play("drum");
+    if (left !== breakShown && left > 0 && left <= 3) play("drum", 3 - left);
     breakShown = left;
     // "Don't let go": the cat tries to distract them.
     if (duel.name === "stay" && !duel.breakLeft && (tease -= passed) <= 0) {
@@ -1057,7 +1070,7 @@ const DUEL_SHOW = {
     else say(called("call", side));
   },
   note(duel, side, { note, wrong }) {
-    if (wrong) return play("growl");
+    if (wrong) return play("boing");
     play("note", note);
     for (const s of HALVES) inHalf(s, `.pad:nth-child(${note + 1})`).animate([{ opacity: 1, transform: "scale(1.05)" }, { opacity: 1, offset: 0.4 }, { opacity: 0.42, transform: "none" }], 420);
   },
@@ -1080,7 +1093,7 @@ const DUEL_SHOW = {
     half(1 - side).classList.add("watching");
     look(side);
     play("scratch");
-    duel.breakFor(0.3 + announce("proveIt", 3.6, { name: nameOf(side), n }, called("proveIt", side), `say.offer.${n}`)); // "Go!" waits for the end of the sentence
+    duel.breakFor(announce("proveIt", 3.6, { name: nameOf(side), n }, called("proveIt", side), 0.5, `say.offer.${n}`, 0.6)); // "Go!" waits for the end of the sentence
   },
   tooEarly(duel, side) {
     count(side, "early");
@@ -1115,7 +1128,7 @@ const DUEL_SHOW = {
     arena.querySelector(".paw-mouse").classList.remove("out");
     if (why !== "early") return;
     count(1 - side, "early");
-    play("growl");
+    play("boing");
   },
   down(duel, side) { count(side, "down"); },
 
@@ -1126,12 +1139,12 @@ const DUEL_SHOW = {
   },
   moved(duel, side) {
     count(side, "frozen");
-    play("growl");
+    play("boing");
     shake(half(side).querySelector(".content"));
   },
   catTouched(duel, side) {
     count(side, "cat");
-    play("growl");
+    play("boing");
     const sleeper = arena.querySelector(".sleeper");
     sleeper?.animate([{ scale: 1.04 }, { scale: 1 }], 300);
   },
@@ -1148,7 +1161,7 @@ const DUEL_SHOW = {
     play("scratch");
     wakeUp(2);
     showPosition(animal, 3.8);
-    say(...(duel.name === "zoo" ? [] : ["say.newAnimal"]), `animals.${animal}`);
+    say(...(duel.name === "zoo" ? [] : ["say.newAnimal", 0.4]), `animals.${animal}`);
   },
   otherLimb(duel, _, limb) {
     play("scratch");
@@ -1181,8 +1194,8 @@ async function showVerdict(duel, points, revenge) {
   for (const node of arena.querySelectorAll(".out")) node.classList.remove("out");
   hush();
   await wait(1); // one second of silence
-  const marks = card.surprise === "noise" && HALVES.map(() => Math.floor(Math.random() * 11)); // completely random
-  const why = `<p class="why">${whyOf(duel)}</p>`, comment = side => `<p class="line">${marks ? live("match.noise", { n: marks[side] }) : live(line)}</p>`;
+  const marks = card.surprise === "serious" && HALVES.map(() => Math.floor(Math.random() * 11)); // completely random
+  const why = `<p class="why">${whyOf(duel)}</p>`, comment = side => `<p class="line">${marks ? live("match.serious", { n: marks[side] }) : live(line)}</p>`;
   const tally = side => `<p class="tally"><bdi>${match.sides[side].score}</bdi><i></i><bdi>${match.sides[1 - side].score}</bdi></p>`;
   // The Revenge button needs its space, so there the cat's line takes the place of the reason.
   setStage(`verdict won-by-${winner}`, side => `
@@ -1199,10 +1212,11 @@ async function showVerdict(duel, points, revenge) {
   arena.classList.add("told");
   play("scratch");
   play("win");
-  await wait(Math.max(1, 0.4 + say(called(points > 1 ? `wins${points}` : "wins", winner))));
+  await wait(1);
+  await tell(1, called(points > 1 ? `wins${points}` : "wins", winner), 0.9);
   arena.classList.add("commented");
-  const talk = say(...(marks ? ["say.noise", ...HALVES.flatMap(side => [called("call", side), `say.number.${marks[side]}`])] : [line]));
-  return revenge ? waitForRevenge(match.sides[loser]) : void await wait(Math.max(3.6, 0.8 + talk));
+  const talk = say(...(marks ? ["say.serious", 0.7, ...HALVES.flatMap(side => [called("call", side), 0.4, `say.number.${marks[side]}`, 0.8])] : [line, 1.2]));
+  return revenge ? waitForRevenge(match.sides[loser]) : void await wait(Math.max(3.6, talk));
 }
 
 // Six seconds to ask for it, once per match.
@@ -1216,14 +1230,16 @@ async function waitForRevenge(loser) {
     return asked || left <= 0;
   });
   button.disabled = true;
-  if (!asked) return false;
+  if (!asked) {
+    await wait(stillSaying()); // the marks for a serious face can last longer than the button
+    return false;
+  }
   loser.revenge = false;
   const line = lineOf("cat.revenge");
   play("scratch");
   vibrate([40, 40, 80]);
   call(live("match.revenge"), 2.6);
-  say(line);
-  await wait(2.6);
+  await tell(2.6, 0.5, line, 0.7);
   return true;
 }
 
@@ -1235,16 +1251,15 @@ async function rest(seconds, next = false) {
     `<div class="sitting">${cat("asleep")}</div>`);
   floor.forget(); // an arm that rests on the screen doesn't skip the rest
   onFingers = () => HALVES.forEach(side => half(side).classList.toggle("touched", fingers[side] > 0));
-  purr(true);
   await frames(passed => {
     left -= passed;
     if (Math.ceil(left) !== shown) {
       shown = Math.ceil(left);
+      if (shown % 2) play("lull", shown); // a slow, sleepy tune
       for (const node of arena.querySelectorAll(".seconds bdi")) node.textContent = Math.max(0, shown);
     }
     return left <= 0 || (fingers[0] && fingers[1]);
   });
-  purr(false);
   play("press");
 }
 
@@ -1271,11 +1286,12 @@ async function crown(winner, belt) {
   play("scratch");
   play("win");
   vibrate([80, 60, 160]);
-  await wait(Math.max(1.4, 0.5 + say(called("beast", winner))));
+  await wait(1);
+  await tell(1.4, called("beast", winner), 1);
   arena.classList.add("commented");
   if (!belt) return wait(1.6);
-  play("drum");
-  await wait(Math.max(3.2, 0.5 + say(called(belt, winner))));
+  play("caught");
+  await tell(3.2, 0.4, called(belt, winner), 1);
 }
 const addScratches = side => inHalf(side, ".tide").insertAdjacentHTML("afterend", `<svg class="scratches" viewBox="0 0 120 80" preserveAspectRatio="none"><use href="#scratches"/></svg>`);
 
@@ -1289,7 +1305,7 @@ async function payForfeit(winner) {
     ${side === loser ? `<button class="main" data-control>${live("match.fine")}</button>` : ""}`,
     `<div class="sitting ${loser ? "to-top" : ""}">${cat("bored")}</div>`);
   play("scratch");
-  say(called("pays", loser), paid);
+  say(0.4, called("pays", loser), 0.8, paid);
   await untilLeft(done => inHalf(loser, ".main").addEventListener("pointerdown", () => { if (!match.paused) done(); }));
   play("press");
 }
@@ -1305,7 +1321,7 @@ async function offerHarder(side) {
     if (!harder || level(xp[animal] ?? 0) >= 5 || level(player.xp[animal]) < 5) continue;
     match.paused = true;
     $("note").classList.toggle("to-top", side === 1);
-    say(called("call", side), `say.harder.${animal}`);
+    say(called("call", side), 0.5, `say.harder.${animal}`);
     if (await ask(t("match.harder", { name: player.name, animal: textAt(`animals.${animal}`) }), [["words.yes", true], ["match.notNow", false]])) {
       player.strength[animal] = harder;
       saveHouse();
@@ -1333,7 +1349,7 @@ async function showResult(winner) {
   addScratches(winner);
   arena.classList.add("told");
   let answered = false;
-  wait(1.2).then(() => { if (!answered) say(line); }, () => {});
+  wait(1.6).then(() => { if (!answered) say(line); }, () => {});
   return untilLeft(done => {
     for (const button of arena.querySelectorAll("[data-again]")) button.addEventListener("pointerdown", () => {
       if (match.paused) return;
@@ -1350,7 +1366,6 @@ async function pause() {
   if (!match || match.paused) return;
   match.paused = true;
   hush();
-  purr(false);
   for (;;) {
     const answer = await ask(live("match.paused"), [["match.resume", "go"], ["rules.title", "rules"], ["settings.title", "settings"], ["match.leave", "leave"]], "asleep");
     if (answer === "leave") return match.leave();
@@ -1363,7 +1378,6 @@ async function pause() {
   }
   floor.forget();
   match.paused = false;
-  if (arena.classList.contains("resting")) purr(true);
   if (match.duel) resumeDuel(match.duel);
 }
 // After a pause both players take their position again before the time goes on.
@@ -1376,6 +1390,7 @@ async function resumeDuel(duel) {
     match.resuming = false;
     arena.classList.remove("resuming");
     duel.goAt = duel.time;
+    duel.begun = true;
     shoutGo();
   } catch (reason) {
     if (reason !== LEFT) throw reason;

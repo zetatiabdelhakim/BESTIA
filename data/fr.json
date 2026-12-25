@@ -56,7 +56,7 @@
     "crazinesses": { "calm": "Calme", "funny": "Drôle", "crazy": "Folle" },
     "rest": "Repos",
     "rests": { "short": "Court, 20 s", "normal": "Normal, 40 s", "long": "Long, 60 s" },
-    "voice": "Voix", "character": "La voix du chat", "characters": { "calm": "Calme", "purring": "Ronron", "beast": "Bête" },
+    "voice": "Voix",
     "sound": "Son",
     "vibration": "Vibration",
     "quiet": "Calme pour les voisins",
@@ -93,7 +93,7 @@
         { "name": "Le duel", "text": "Restez dans votre animal et jouez sur votre moitié de l'écran. Cela dure de 20 à 60 secondes. En cas d'égalité à la fin, le prochain point gagne." },
         { "name": "Les points", "text": "Un duel vaut 1 point. Un duel sur cinq en vaut 2. La finale en vaut 3." },
         { "name": "La revanche", "text": "Après une défaite, vous avez 6 secondes pour appuyer sur « Revanche ». Le même duel recommence 15 secondes plus tard, pour 2 points. Chacun y a droit une fois par match, mais pas en finale." },
-        { "name": "Le repos", "text": "Respirez pendant que le chat ronronne. Pour continuer plus tôt, touchez l'écran ensemble." },
+        { "name": "Le repos", "text": "Respirez pendant que le chat dort. Pour continuer plus tôt, touchez l'écran ensemble." },
         { "name": "La finale", "text": "Le dernier duel est toujours le Zoo. L'animal change toutes les 10 secondes, et chacun a 5 vies." },
         { "name": "Les missions dévoilées", "text": "Le chat montre les deux missions secrètes, l'une après l'autre, et donne leurs points. En cas d'égalité, une dernière Première patte décide." },
         { "name": "La ceinture", "text": "Il n'y a qu'une ceinture dans la Maison. La première victoire la donne. Ensuite, il faut battre la personne qui la porte." },
@@ -113,7 +113,7 @@
         { "name": "Le bouton « À terre »", "text": "Le téléphone ne voit pas votre corps, alors il vous fait confiance. Si un genou tombe, si vous vous relevez ou si vous vous reposez, maintenez « À terre » un instant. Vous perdez le duel. Au Zoo, vous perdez une vie." },
         { "name": "Les yeux du chat", "text": "Ils regardent la personne qu'il préfère dans ce duel. Il choisit au hasard, et cela ne change rien." },
         { "name": "Le bouton Pause", "text": "Maintenez-le une demi-seconde pour arrêter, lire ces règles ou quitter le match." },
-        { "name": "La voix", "text": "Elle vous appelle par l'animal de votre sceau : « Le Lion gagne. » Dans les Réglages, vous avez le choix entre trois voix." }
+        { "name": "La voix", "text": "Elle vous appelle par l'animal de votre sceau : « Le Lion gagne. »" }
       ]
     },
     "games": {
@@ -184,9 +184,9 @@
       "title": "Les surprises",
       "intro": "Quand une carte a trois griffures, l'une de ces choses arrive, pour vous deux. Dans les Réglages, la Folie décide si c'est fréquent.",
       "weakHand": "Jouez avec la main qui n'écrit pas.",
-      "noise": "Faites le cri de votre animal à chaque toucher. Ensuite, le chat donne à chacun une note sur 10. C'est du pur hasard, et cela ne donne aucun point.",
+      "serious": "Gardez votre sérieux pendant tout le duel. Ensuite, le chat donne à chacun une note sur 10. C'est du pur hasard, et cela ne donne aucun point.",
       "swap": "À la mi-temps, vous avez 5 secondes pour courir autour du téléphone et prendre l'autre côté. Votre score vous suit.",
-      "sleepingCat": "Le chat se couche sur l'écran et se retourne lentement. Le toucher coûte 1 point. Dans Écho, il grogne seulement.",
+      "sleepingCat": "Le chat se couche sur l'écran et se retourne lentement. Le toucher coûte 1 point. Dans Écho, il râle seulement.",
       "dark": "L'écran devient noir. Seuls les sons vous disent ce qui se passe.",
       "newAnimal": "À la mi-temps, le chat appelle un autre animal. Vous avez 4 secondes pour changer de position, puis le jeu continue.",
       "freeze": "Le chat crie « Plus un geste ! » deux fois pendant le duel. Tout toucher dans les 2 secondes suivantes coûte 1 point."
@@ -247,7 +247,7 @@
     "leave": "Arrêter le match",
     "wins": "{name} gagne",
     "revenge": "Revanche !",
-    "noise": "Le cri : {n} sur 10",
+    "serious": "Votre sérieux : {n} sur 10",
     "rest": "Respirez",
     "skip": "Touchez ensemble pour continuer",
     "nextDuel": "Ensuite : duel {n} sur {total}",
@@ -317,7 +317,7 @@
     "newAnimal": "Nouvel animal !",
     "arm": "L'autre bras !",
     "leg": "L'autre jambe !",
-    "noise": "Les notes pour le cri.",
+    "serious": "Et maintenant, vos notes de sérieux.",
     "final": "La finale : le Zoo.",
     "clock": {"15": "Quinze secondes.", "16": "Seize secondes.", "17": "Dix-sept secondes.", "18": "Dix-huit secondes.", "19": "Dix-neuf secondes.", "20": "Vingt secondes.", "21": "Vingt et un secondes.", "22": "Vingt-deux secondes.", "23": "Vingt-trois secondes.", "24": "Vingt-quatre secondes.", "25": "Vingt-cinq secondes.", "26": "Vingt-six secondes.", "27": "Vingt-sept secondes.", "28": "Vingt-huit secondes."},
     "offer": {"2": "Deux en trente secondes.", "3": "Trois en trente secondes.", "4": "Quatre en trente secondes.", "5": "Cinq en trente secondes.", "6": "Six en trente secondes.", "7": "Sept en trente secondes.", "8": "Huit en trente secondes.", "9": "Neuf en trente secondes.", "10": "Dix en trente secondes.", "11": "Onze en trente secondes.", "12": "Douze en trente secondes.", "13": "Treize en trente secondes.", "14": "Quatorze en trente secondes.", "15": "Quinze en trente secondes.", "16": "Seize en trente secondes.", "17": "Dix-sept en trente secondes.", "18": "Dix-huit en trente secondes.", "19": "Dix-neuf en trente secondes.", "20": "Vingt en trente secondes.", "21": "Vingt et un en trente secondes.", "22": "Vingt-deux en trente secondes.", "23": "Vingt-trois en trente secondes.", "24": "Vingt-quatre en trente secondes.", "25": "Vingt-cinq en trente secondes.", "26": "Vingt-six en trente secondes.", "27": "Vingt-sept en trente secondes.", "28": "Vingt-huit en trente secondes.", "29": "Vingt-neuf en trente secondes.", "30": "Trente en trente secondes.", "31": "Trente et un en trente secondes.", "32": "Trente-deux en trente secondes.", "33": "Trente-trois en trente secondes."},
@@ -353,10 +353,10 @@
     "prove": "Proposez plus, ou dites : Prouve-le !",
     "zoo": "5 vies chacun. On gagne en gardant ses vies."
   },
-  "surprises": { "weakHand": "L'autre main", "noise": "Fais le cri", "swap": "Changez de côté", "sleepingCat": "Le chat est fatigué", "dark": "Dans le noir", "newAnimal": "Nouvel animal !", "freeze": "Plus un geste !" },
+  "surprises": { "weakHand": "L'autre main", "serious": "Ne riez pas !", "swap": "Changez de côté", "sleepingCat": "Le chat est fatigué", "dark": "Dans le noir", "newAnimal": "Nouvel animal !", "freeze": "Plus un geste !" },
   "whatHappens": {
     "weakHand": "Jouez de la main la moins habile.",
-    "noise": "À chaque toucher, le cri de l'animal.",
+    "serious": "Gardez votre sérieux jusqu'à la fin.",
     "swap": "À la mi-temps, courez en face.",
     "sleepingCat": "Ne touchez pas le chat.",
     "dark": "Écoutez. Il n'y a rien à voir.",
@@ -391,7 +391,7 @@
     "Parler comme un robot pendant cinq minutes",
     "Aller à la porte et revenir au ralenti",
     "Danser trente secondes sans musique",
-    "Imiter un animal jusqu'à ce que quelqu'un le devine",
+    "Mimer un animal, sans un bruit, jusqu'à ce que quelqu'un le devine",
     "Compter de 20 à 1 avec beaucoup d'émotion",
     "Ranger un coin de la pièce",
     "Présenter ses excuses au sol, à voix haute",

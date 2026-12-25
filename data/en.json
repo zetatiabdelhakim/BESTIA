@@ -56,7 +56,7 @@
     "crazinesses": { "calm": "Calm", "funny": "Funny", "crazy": "Crazy" },
     "rest": "Rest",
     "rests": { "short": "Short, 20 s", "normal": "Normal, 40 s", "long": "Long, 60 s" },
-    "voice": "Voice", "character": "The cat's voice", "characters": { "calm": "Calm", "purring": "Purring", "beast": "Beast" },
+    "voice": "Voice",
     "sound": "Sound",
     "vibration": "Vibration",
     "quiet": "Quiet for the neighbors",
@@ -93,7 +93,7 @@
         { "name": "The duel", "text": "Stay in your animal and play the game on your own half of the screen. It lasts 20 to 60 seconds. If the points are equal at the end, the next point wins." },
         { "name": "The points", "text": "A duel gives 1 point. Every fifth duel gives 2. The final gives 3." },
         { "name": "Revenge", "text": "After losing, you have 6 seconds to press Revenge. The same duel starts again after 15 seconds, for 2 points. Each player can do it once per match, but not in the final." },
-        { "name": "The rest", "text": "Breathe while the cat purrs. To continue sooner, both touch the screen together." },
+        { "name": "The rest", "text": "Breathe while the cat sleeps. To continue sooner, both touch the screen together." },
         { "name": "The final", "text": "The last duel is always the Zoo. The animal changes every 10 seconds, and each player has 5 lives." },
         { "name": "The missions come out", "text": "The cat shows the two secret missions, one by one, and gives their points. If the match is equal, one last First paw decides." },
         { "name": "The belt", "text": "There is only one belt in the House. The first winner takes it. After that, you must beat the person who wears it." },
@@ -113,7 +113,7 @@
         { "name": "The Down button", "text": "The phone can't see your body, so it trusts you. If a knee falls, if you stand up or if you rest, hold Down for a moment. You lose the duel. In the Zoo, you lose one life." },
         { "name": "The cat's eyes", "text": "They look at the player he prefers in this duel. He chooses by chance, and it changes nothing." },
         { "name": "The Pause button", "text": "Hold it for half a second to stop, to read these rules or to leave the match." },
-        { "name": "The voice", "text": "It calls you by the animal on your seal: “The Lion wins.” In Settings, he has three voices." }
+        { "name": "The voice", "text": "It calls you by the animal on your seal: “The Lion wins.”" }
       ]
     },
     "games": {
@@ -184,9 +184,9 @@
       "title": "The surprises",
       "intro": "When a card has three scratches, one of these happens, for both players. In Settings, Craziness decides how often.",
       "weakHand": "Play with the hand you don't write with.",
-      "noise": "Make your animal's noise with every touch. Then the cat gives each of you a mark out of 10. It is pure chance, and it gives no points.",
+      "serious": "Keep a serious face during the whole duel. Then the cat gives each of you a mark out of 10. It is pure chance, and it gives no points.",
       "swap": "At half time, you have 5 seconds to run around the phone and take the other side. Your score comes with you.",
-      "sleepingCat": "The cat lies down on the screen and turns over slowly. Touching him costs 1 point. In Echo, he only growls.",
+      "sleepingCat": "The cat lies down on the screen and turns over slowly. Touching him costs 1 point. In Echo, he only complains.",
       "dark": "The screen goes black. Only the sounds tell you what happens.",
       "newAnimal": "At half time, the cat calls another animal. You have 4 seconds to change position, then the game continues.",
       "freeze": "The cat shouts “Freeze!” twice during the duel. Any touch in the next 2 seconds costs 1 point."
@@ -247,7 +247,7 @@
     "leave": "Stop the match",
     "wins": "{name} wins",
     "revenge": "Revenge!",
-    "noise": "The noise: {n} out of 10",
+    "serious": "Staying serious: {n} out of 10",
     "rest": "Breathe",
     "skip": "Touch together to continue",
     "nextDuel": "Next: duel {n} of {total}",
@@ -317,7 +317,7 @@
     "newAnimal": "New animal!",
     "arm": "Other arm!",
     "leg": "Other leg!",
-    "noise": "The marks for the noise.",
+    "serious": "And now, your marks for staying serious.",
     "final": "The final: the Zoo.",
     "clock": {"15": "Fifteen seconds.", "16": "Sixteen seconds.", "17": "Seventeen seconds.", "18": "Eighteen seconds.", "19": "Nineteen seconds.", "20": "Twenty seconds.", "21": "Twenty-one seconds.", "22": "Twenty-two seconds.", "23": "Twenty-three seconds.", "24": "Twenty-four seconds.", "25": "Twenty-five seconds.", "26": "Twenty-six seconds.", "27": "Twenty-seven seconds.", "28": "Twenty-eight seconds."},
     "offer": {"2": "Two in thirty seconds.", "3": "Three in thirty seconds.", "4": "Four in thirty seconds.", "5": "Five in thirty seconds.", "6": "Six in thirty seconds.", "7": "Seven in thirty seconds.", "8": "Eight in thirty seconds.", "9": "Nine in thirty seconds.", "10": "Ten in thirty seconds.", "11": "Eleven in thirty seconds.", "12": "Twelve in thirty seconds.", "13": "Thirteen in thirty seconds.", "14": "Fourteen in thirty seconds.", "15": "Fifteen in thirty seconds.", "16": "Sixteen in thirty seconds.", "17": "Seventeen in thirty seconds.", "18": "Eighteen in thirty seconds.", "19": "Nineteen in thirty seconds.", "20": "Twenty in thirty seconds.", "21": "Twenty-one in thirty seconds.", "22": "Twenty-two in thirty seconds.", "23": "Twenty-three in thirty seconds.", "24": "Twenty-four in thirty seconds.", "25": "Twenty-five in thirty seconds.", "26": "Twenty-six in thirty seconds.", "27": "Twenty-seven in thirty seconds.", "28": "Twenty-eight in thirty seconds.", "29": "Twenty-nine in thirty seconds.", "30": "Thirty in thirty seconds.", "31": "Thirty-one in thirty seconds.", "32": "Thirty-two in thirty seconds.", "33": "Thirty-three in thirty seconds."},
@@ -353,10 +353,10 @@
     "prove": "Offer more, or say: Prove it!",
     "zoo": "5 lives each. The last one with lives wins."
   },
-  "surprises": { "weakHand": "The other hand", "noise": "Make the noise", "swap": "Change sides", "sleepingCat": "The cat is tired", "dark": "Lights out", "newAnimal": "New animal!", "freeze": "Freeze!" },
+  "surprises": { "weakHand": "The other hand", "serious": "Don't laugh!", "swap": "Change sides", "sleepingCat": "The cat is tired", "dark": "Lights out", "newAnimal": "New animal!", "freeze": "Freeze!" },
   "whatHappens": {
     "weakHand": "Play with your weaker hand.",
-    "noise": "Make your animal's noise with every touch.",
+    "serious": "Keep a serious face until the end.",
     "swap": "At half time, run to the other side.",
     "sleepingCat": "Don't touch the cat.",
     "dark": "Listen. There is nothing to see.",
@@ -391,7 +391,7 @@
     "Speak like a robot for five minutes",
     "Go to the door and back in slow motion",
     "Dance for thirty seconds without music",
-    "Imitate an animal until someone guesses it",
+    "Mime an animal, without a sound, until someone guesses it",
     "Count from 20 to 1 with a lot of emotion",
     "Tidy one corner of the room",
     "Apologize to the floor, out loud",

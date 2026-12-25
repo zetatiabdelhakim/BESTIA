@@ -18,7 +18,7 @@ export const GAMES = {
   tug: ["seal", "frog", "flamingo", "turtle"], clock: MOVE, prove: ["seal", "frog", "turtle"],
 };
 export const SURPRISES = {
-  weakHand: Object.keys(GAMES), noise: Object.keys(GAMES), swap: ["mouse", "toy", "hot", "land", "race", "tug"],
+  weakHand: Object.keys(GAMES), serious: Object.keys(GAMES), swap: ["mouse", "toy", "hot", "land", "race", "tug"],
   sleepingCat: ["mouse", "toy", "hot", "land", "echo"], dark: ["paw", "race", "tug"],
   newAnimal: ["mouse", "toy", "hot", "land"], freeze: ["race", "tug", "land", "mouse"],
 };
