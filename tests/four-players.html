@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Fills the House with four players, to test Home and the House at once. It replaces the players saved on this device. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BESTIA, four players</title>
+<script type="module">
+import { ANIMALS } from "../game.js";
+const player = (id, name, avatar, color, strength, wins, belts, xp = {}) => ({ id, name, avatar, color, wins, belts, rating: {}, xp,
+  strength: Object.fromEntries(Object.keys(ANIMALS).map(a => [a, strength])) });
+localStorage.setItem("bestia.house", JSON.stringify({
+  players: [
+    player("p1", "Atlas", "lion", "emerald", "normal", 9, 2, { frog: 16, crocodile: 9 }),
+    player("p2", "Dune", "falcon", "coral", "easy", 6, 1, { frog: 8, crocodile: 12 }),
+    player("p3", "Orion", "wolf", "sapphire", "beast", 4, 0, { crocodile: 24 }),
+    player("p4", "Safran", "fox", "brass", "normal", 2, 0),
+  ],
+  tonight: ["p1", "p2"], belt: "p1",
+  results: { "p1|p2": { p1: 5, p2: 3 }, "p1|p3": { p1: 4, p3: 2 }, "p2|p4": { p2: 3, p4: 2 }, "p3|p4": { p3: 2 } },
+}));
+location.replace("../index.html");
+</script>
+</html>

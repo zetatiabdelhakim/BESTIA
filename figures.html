@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BESTIA figures</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow: auto; padding: 24px; user-select: auto; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-block-end: 24px; }
+  header h1 { font: 700 28px var(--display); margin-inline-end: auto; }
+  header button { min-height: 48px; padding: 0 20px; border: 1px solid var(--line); border-radius: 6px; }
+  header button[aria-pressed="true"] { background: var(--ivory); color: var(--wine); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid.stills { grid-template-columns: 1fr; }
+  .cell { background: var(--wine-2); border-radius: 6px; padding: 12px; min-width: 0; }
+  .cell p { display: flex; justify-content: space-between; font-size: 15px; gap: 8px; }
+  .cell .wrong { color: #E0806F; }
+  .motion { display: flex; justify-content: center; height: 230px; }
+  .stills .motion { height: 190px; gap: 8px; }
+  .motion .figure { flex: 1; min-width: 0; height: 100%; }
+  body.nameless .cell p, body.nameless header { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The moving figures</h1>
+  <button id="pause" aria-pressed="false">Pause</button>
+  <button id="slow" aria-pressed="false">Slow motion</button>
+  <button id="stills" aria-pressed="false">6 still frames</button>
+</header>
+<main class="grid" id="grid"></main>
+<script type="module">
+import { FIGURES, FIGURE_STRENGTHS, playFigure, stillFigure, secondsOf, keyMoments } from "./figures.js";
+import { checkFigure } from "./tests/figures-check.js";
+
+const grid = document.getElementById("grid");
+const on = id => document.getElementById(id).getAttribute("aria-pressed") === "true";
+let loops = [];
+
+// Six moments, regularly spaced, starting from the touch so that it is always visible.
+function sixMoments(steps) {
+  const [tap] = keyMoments(steps, s => s.tap), total = secondsOf(steps);
+  return Array.from({ length: 6 }, (_, i) => (tap + total * i / 6) % total).sort((a, b) => a - b);
+}
+
+function cell(animal, strength) {
+  const box = document.createElement("section");
+  const wrong = checkFigure(animal, strength);
+  box.className = "cell";
+  box.id = `${animal}-${strength}`;
+  box.innerHTML = `<div class="motion"></div><p><span>${animal}, ${strength}</span><span class="${wrong.length ? "wrong" : ""}">${wrong[0] ?? "check passed"}</span></p>`;
+  grid.append(box);
+  const motion = box.firstChild;
+  if (on("stills")) motion.append(...sixMoments(FIGURES[animal][strength]).map(t => stillFigure(animal, strength, t)));
+  else loops.push(playFigure(motion, animal, strength));
+}
+
+function setSpeed() {
+  for (const loop of loops) loop.speed = on("pause") ? 0 : on("slow") ? 0.3 : 1;
+}
+
+function draw() {
+  loops = [];
+  grid.replaceChildren();
+  grid.classList.toggle("stills", on("stills"));
+  for (const animal of Object.keys(FIGURES)) for (const strength of FIGURE_STRENGTHS) cell(animal, strength);
+  setSpeed();
+}
+
+for (const button of document.querySelectorAll("header button")) button.addEventListener("click", () => {
+  button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true");
+  button.id === "stills" ? draw() : setSpeed();
+});
+if (location.hash === "#stills") document.getElementById("stills").setAttribute("aria-pressed", "true");
+if (location.search === "?nameless") document.body.classList.add("nameless");
+draw();
+</script>
+</body>
+</html>
