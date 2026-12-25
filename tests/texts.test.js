@@ -1,7 +1,7 @@
 // The three languages must be complete and follow the writing rules.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const flat = (node, path = "") => typeof node === "string" ? [[path, node]]
@@ -25,5 +25,19 @@ test("Arabic: digits 0 to 9, Arabic punctuation, no letter lengthening except af
   for (const [key, text] of Object.entries(texts.ar)) {
     assert.doesNotMatch(text, /[٠-٩۰-۹]|[?;,]/, key);
     assert.doesNotMatch(text.replaceAll("لـ ", ""), /ـ/, key);
+  }
+});
+
+test("the voice has a recording of everything it can say, and nothing else", () => {
+  const avatars = Object.keys(read("en").avatars), animals = Object.keys(read("en").animals);
+  const spoken = /^\.(games|surprises|whatHappens|missions|forfeits|cat|say|animals)\.|^\.match\.mission(Done|Failed)$|^\.form\.(limit|catRefuses|noName)$/;
+  const ids = Object.entries(texts.en).filter(([key]) => spoken.test(key) && !key.startsWith(".say.called.")).flatMap(([key, text]) => {
+    const each = text.includes("{player}") ? avatars : text.includes("{animal}") ? animals : null;
+    return each ? each.map(one => `${key}.${one}`.slice(1)) : key.slice(1);
+  }).sort();
+  for (const l in texts) {
+    const index = JSON.parse(readFileSync(new URL(`../voice/${l}.json`, import.meta.url), "utf8")), bytes = statSync(new URL(`../voice/${l}.bin`, import.meta.url)).size;
+    assert.deepEqual(Object.keys(index).sort(), ids, l);
+    for (const [id, [first, length, seconds]] of Object.entries(index)) assert.ok(length > 0 && first + length <= bytes && seconds > 0.2 && seconds < 10, `${l} ${id}`);
   }
 });

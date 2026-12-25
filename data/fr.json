@@ -56,8 +56,7 @@
     "crazinesses": { "calm": "Calme", "funny": "Drôle", "crazy": "Folle" },
     "rest": "Repos",
     "rests": { "short": "Court, 20 s", "normal": "Normal, 40 s", "long": "Long, 60 s" },
-    "voice": "Voix",
-    "noVoice": "Cet appareil n'a pas de voix pour cette langue. De très grands mots la remplacent.",
+    "voice": "Voix", "character": "La voix du chat", "characters": { "calm": "Calme", "purring": "Ronron", "beast": "Bête" },
     "sound": "Son",
     "vibration": "Vibration",
     "quiet": "Calme pour les voisins",
@@ -79,8 +78,142 @@
       "La finale, c'est le Zoo : l'animal change toutes les 10 secondes.",
       "Dégagez le sol. Arrêtez si vous avez mal. Le chat ne vous aidera pas."
     ],
-    "help": "Le chat aide un peu la personne la plus faible. Il ne dira jamais combien.",
-    "animals": "Les animaux"
+    "animals": "Les animaux",
+    "words": {
+      "do": "Ce qu'il faut faire",
+      "win": "Comment gagner",
+      "careful": "Attention"
+    },
+    "match": {
+      "title": "Un match, étape par étape",
+      "steps": [
+        { "name": "La mission secrète", "text": "Le chat dit : « Regardez ailleurs ! ». Une personne maintient le bouton et lit sa mission. Puis c'est au tour de l'autre. N'en parlez à personne. Si votre mission est réussie à la fin, vous gagnez 1 point de plus." },
+        { "name": "Les cartes", "text": "Trois cartes se retournent, et l'un de vous en touche une. Vous jouez tous les deux cette carte. Le chat décide qui choisit en premier. Ensuite, c'est la personne qui a perdu le dernier duel." },
+        { "name": "En position", "text": "Le personnage animé montre votre position. Prenez-la, et posez un doigt de votre côté. Quand les deux doigts sont là, le chat compte 3, 2, 1. Si un doigt se lève, il recommence." },
+        { "name": "Le duel", "text": "Restez dans votre animal et jouez sur votre moitié de l'écran. Cela dure de 20 à 60 secondes. En cas d'égalité à la fin, le prochain point gagne." },
+        { "name": "Les points", "text": "Un duel vaut 1 point. Un duel sur cinq en vaut 2. La finale en vaut 3." },
+        { "name": "La revanche", "text": "Après une défaite, vous avez 6 secondes pour appuyer sur « Revanche ». Le même duel recommence 15 secondes plus tard, pour 2 points. Chacun y a droit une fois par match, mais pas en finale." },
+        { "name": "Le repos", "text": "Respirez pendant que le chat ronronne. Pour continuer plus tôt, touchez l'écran ensemble." },
+        { "name": "La finale", "text": "Le dernier duel est toujours le Zoo. L'animal change toutes les 10 secondes, et chacun a 5 vies." },
+        { "name": "Les missions dévoilées", "text": "Le chat montre les deux missions secrètes, l'une après l'autre, et donne leurs points. En cas d'égalité, une dernière Première patte décide." },
+        { "name": "La ceinture", "text": "Il n'y a qu'une ceinture dans la Maison. La première victoire la donne. Ensuite, il faut battre la personne qui la porte." },
+        { "name": "Le gage", "text": "La personne qui gagne tire 1 carte sur 3, et l'autre fait ce qui est écrit. Vous pouvez désactiver les gages dans les Réglages." }
+      ]
+    },
+    "card": {
+      "title": "Comment lire une carte",
+      "animal": "L'animal : la position à garder, ou le mouvement à répéter.",
+      "game": "Le jeu : ce que votre main fait sur l'écran.",
+      "surprise": "Trois griffures : une surprise qui change le duel. Beaucoup de cartes n'en ont pas."
+    },
+    "screen": {
+      "title": "À l'écran pendant un duel",
+      "items": [
+        { "name": "Votre moitié", "text": "Touchez seulement la moitié devant vous. Elle a votre couleur et votre score." },
+        { "name": "Le bouton « À terre »", "text": "Le téléphone ne voit pas votre corps, alors il vous fait confiance. Si un genou tombe, si vous vous relevez ou si vous vous reposez, maintenez « À terre » un instant. Vous perdez le duel. Au Zoo, vous perdez une vie." },
+        { "name": "Les yeux du chat", "text": "Ils regardent la personne qu'il préfère dans ce duel. Il choisit au hasard, et cela ne change rien." },
+        { "name": "Le bouton Pause", "text": "Maintenez-le une demi-seconde pour arrêter, lire ces règles ou quitter le match." },
+        { "name": "La voix", "text": "Elle vous appelle par l'animal de votre sceau : « Le Lion gagne. » Dans les Réglages, vous avez le choix entre trois voix." }
+      ]
+    },
+    "games": {
+      "title": "Les jeux",
+      "hint": "Touchez un jeu pour voir comment il marche.",
+      "mouse": {
+        "do": "Une souris apparaît de chaque côté au même moment. Touchez la vôtre avant qu'elle parte.",
+        "win": "Attrapez le plus de souris en 30 secondes.",
+        "careful": "Les souris partent de plus en plus vite."
+      },
+      "toy": {
+        "do": "Attrapez les souris, mais laissez les souris mécaniques. Elles sont grises, avec une clé dans le dos.",
+        "win": "Ayez le plus de points après 30 secondes. Une vraie souris donne 1 point.",
+        "careful": "Toucher une souris mécanique enlève 1 point."
+      },
+      "hot": {
+        "do": "Une seule souris court d'un côté à l'autre. Quand elle est chez vous, touchez-la pour la renvoyer.",
+        "win": "Arrivez à 3 points en premier. Quand quelqu'un rate la souris, l'autre marque un point.",
+        "careful": "Elle court plus vite après chaque toucher."
+      },
+      "land": {
+        "do": "Il y a 12 cases, 6 de chaque couleur. Sur votre moitié, touchez les cases de la couleur adverse. Elles prennent la vôtre.",
+        "win": "Ayez le plus de cases de votre couleur après 30 secondes.",
+        "careful": "Si vous touchez une case déjà à vous, vous la donnez."
+      },
+      "echo": {
+        "do": "Chaque côté a 4 touches, et chaque touche a sa note. Rejouez les notes entendues, dans le même ordre, puis ajoutez-en une nouvelle. Ensuite, c'est au tour d'en face.",
+        "win": "Vous gagnez quand la personne en face se trompe.",
+        "careful": "4 secondes sans toucher, c'est aussi une erreur."
+      },
+      "stay": {
+        "do": "Posez un doigt sur la cible et ne le levez plus. La cible bouge, alors suivez-la.",
+        "win": "Gardez votre doigt posé plus longtemps que la personne en face.",
+        "careful": "Après environ 25 secondes, la cible va plus vite, et le chat parle pour vous distraire."
+      },
+      "paw": {
+        "do": "Le chat dit : « Pas encore… pas encore… ». Quand une souris apparaît au milieu, touchez votre côté le plus vite possible.",
+        "win": "Touchez en premier. À 3 points, c'est gagné.",
+        "careful": "Si vous touchez avant la souris, le point va en face."
+      },
+      "race": {
+        "do": "Faites le mouvement complet de votre animal, touchez votre côté, et recommencez. Chaque toucher compte un mouvement.",
+        "win": "Finissez en premier : 16 Grenouilles, 10 Phoques, 12 Flamants roses, 8 Tortues ou 6 Guépards. Facile et Bête en demandent moins.",
+        "careful": "Un toucher trop rapide ne compte pas."
+      },
+      "tug": {
+        "do": "Une corde relie les deux côtés. Chaque mouvement complet, puis un toucher, la tire d'un pas vers vous.",
+        "win": "Prenez 6 pas d'avance. Après 45 secondes, la personne en tête gagne.",
+        "careful": "Si vous ralentissez, la corde repart en face."
+      },
+      "clock": {
+        "do": "Le chat donne un temps, par exemple 20 secondes, puis cache l'horloge. Bougez et comptez dans votre tête. Quand vous pensez que c'est l'heure, gardez un doigt posé de votre côté.",
+        "win": "Soyez au plus près du temps donné.",
+        "careful": "Attendre ne suffit pas. Sans au moins 5 Grenouilles, 3 Phoques, 4 Flamants roses, 2 Tortues ou 2 Guépards, vous perdez."
+      },
+      "prove": {
+        "do": "Le chat annonce combien de mouvements quelqu'un fera en 30 secondes. Chacun son tour, vous dites 1 de plus, 2 de plus, ou « Prouve-le ! ».",
+        "win": "La dernière personne qui a fait une offre doit la tenir. Si c'est réussi, elle gagne. Sinon, c'est l'autre.",
+        "careful": "6 secondes sans réponse veulent dire « Prouve-le ! »."
+      },
+      "zoo": {
+        "do": "Attrapez les souris pendant que le chat appelle un nouvel animal toutes les 10 secondes : Ours, Poule, Crocodile, Étoile de mer, puis encore. Vous avez 4 secondes pour changer de position.",
+        "win": "Vous avez 5 vies. La dernière personne qui a encore des vies gagne.",
+        "careful": "Chaque souris ratée coûte une vie, et « À terre » aussi."
+      }
+    },
+    "surprises": {
+      "title": "Les surprises",
+      "intro": "Quand une carte a trois griffures, l'une de ces choses arrive, pour vous deux. Dans les Réglages, la Folie décide si c'est fréquent.",
+      "weakHand": "Jouez avec la main qui n'écrit pas.",
+      "noise": "Faites le cri de votre animal à chaque toucher. Ensuite, le chat donne à chacun une note sur 10. C'est du pur hasard, et cela ne donne aucun point.",
+      "swap": "À la mi-temps, vous avez 5 secondes pour courir autour du téléphone et prendre l'autre côté. Votre score vous suit.",
+      "sleepingCat": "Le chat se couche sur l'écran et se retourne lentement. Le toucher coûte 1 point. Dans Écho, il grogne seulement.",
+      "dark": "L'écran devient noir. Seuls les sons vous disent ce qui se passe.",
+      "newAnimal": "À la mi-temps, le chat appelle un autre animal. Vous avez 4 secondes pour changer de position, puis le jeu continue.",
+      "freeze": "Le chat crie « Plus un geste ! » deux fois pendant le duel. Tout toucher dans les 2 secondes suivantes coûte 1 point."
+    },
+    "secrets": {
+      "title": "Les secrets",
+      "items": [
+        { "name": "Le coup de pouce", "text": "Le chat se souvient de qui est plus fort avec chaque animal, et rend le jeu un peu plus dur pour cette personne. Il ne dira jamais combien." },
+        { "name": "Des animaux qui grandissent", "text": "Chaque duel donne 1 point à votre animal, et 2 si vous gagnez. Il monte jusqu'au niveau 10. Au niveau 5, le chat propose une version plus dure." },
+        { "name": "Votre force", "text": "Chaque animal a trois versions : Facile, Normal et Bête. Deux personnes peuvent jouer la même carte dans des versions différentes. Sur votre page, dans la Maison, vous pouvez les changer et désactiver 3 animaux." }
+      ],
+      "missions": "Les 8 missions secrètes",
+      "missionsHint": "Vous en recevez une. « La plupart » veut dire plus de la moitié. Les revanches comptent, mais pas la finale."
+    },
+    "how": {
+      "stay": "Cet animal ne bouge pas. Vous tenez la position et vous jouez d'une main.",
+      "move": "Cet animal bouge. Chaque mouvement complet se termine par un toucher de votre côté.",
+      "crocodile": "Sur les avant-bras et la pointe des pieds, le corps droit comme une planche.",
+      "starfish": "Sur un avant-bras, de côté, le corps bien droit. À la mi-temps, changez de bras.",
+      "bear": "Sur les mains et les pieds, le dos plat et les genoux près du sol.",
+      "hen": "Restez en bas du squat. Ne vous relevez pas, ne vous asseyez pas.",
+      "frog": "Debout, descendez, touchez, puis relevez-vous. Au moins 0,9 seconde entre deux touchers.",
+      "seal": "Une pompe, puis touchez d'une main. Au moins 1,1 seconde entre deux touchers.",
+      "flamingo": "Sur une jambe, penchez-vous, touchez, puis redressez-vous. À la mi-temps, changez de jambe. Au moins 1,3 seconde entre deux touchers.",
+      "turtle": "Sur le dos, relevez le buste, touchez, puis recouchez-vous. Au moins 2,5 secondes entre deux touchers.",
+      "cheetah": "Touchez votre côté, courez jusqu'au mur, touchez-le, revenez et touchez encore votre côté. Au moins 4 secondes entre deux touchers."
+    }
   },
   "match": {
     "waits": "Un match n'est pas fini : {a} {x} – {y} {b}. On continue ?",
@@ -157,28 +290,38 @@
     }
   },
   "say": {
-    "mission": "Regardez ailleurs ! C'est seulement pour {name}.",
-    "reveal": "{name}, mission secrète. {mission}",
-    "ready": "{animal}. {game}. Un doigt chacun, et en position.",
-    "readySurprise": "{animal}. {game}. Surprise : {surprise}. {more} Un doigt chacun, et en position.",
-    "count": { "3": "Trois", "2": "Deux", "1": "Un" },
+    "called": {"lion": "le Lion", "wolf": "le Loup", "eagle": "l'Aigle", "fox": "le Renard", "owl": "le Hibou", "panther": "la Panthère", "bull": "le Taureau", "horse": "le Cheval", "gazelle": "la Gazelle", "falcon": "le Faucon", "shark": "le Requin", "snake": "le Serpent"},
+    "call": "{player} !",
+    "wins": "{player} gagne.",
+    "wins2": "{player} gagne deux points.",
+    "wins3": "{player} gagne trois points.",
+    "beast": "La bête, c'est {player} !",
+    "against": "Contre {player}.",
+    "mission": "Regardez ailleurs ! C'est seulement pour {player}.",
+    "reveal": "Mission secrète pour {player}.",
+    "chooses": "{player} choisit.",
+    "proveIt": "{player} doit le prouver !",
+    "pays": "{player} paie.",
+    "takes": "{player} prend la ceinture !",
+    "keeps": "{player} garde la ceinture.",
+    "harder": "C'est trop facile pour votre {animal}. On augmente la difficulté ?",
+    "ready": "Un doigt chacun, et en position.",
+    "surprise": "Surprise !",
+    "count": {"3": "Trois.", "2": "Deux.", "1": "Un."},
     "go": "Partez !",
     "firstPaw": "Première patte. Pas encore.",
     "notYet": "Pas encore… pas encore…",
     "nextPoint": "Le prochain point gagne.",
-    "clock": "{n} secondes.",
-    "offer": "J'en fais {n} en 30 secondes.",
-    "proveIt": "{name}, prouve-le ! {n}.",
     "freeze": "Plus un geste !",
     "swap": "Changez de côté ! Courez !",
-    "newAnimal": "Nouvel animal ! {animal} !",
+    "newAnimal": "Nouvel animal !",
     "arm": "L'autre bras !",
     "leg": "L'autre jambe !",
-    "noise": "Pour le cri, sur 10. {a} : {x}. {b} : {y}.",
-    "final": "La finale : le Zoo. {a} contre {b}.",
-    "verdict": "{name} gagne.",
-    "verdictPoints": "{name} gagne {n} points.",
-    "winsMatch": "La bête, c'est {name}."
+    "noise": "Les notes pour le cri.",
+    "final": "La finale : le Zoo.",
+    "clock": {"15": "Quinze secondes.", "16": "Seize secondes.", "17": "Dix-sept secondes.", "18": "Dix-huit secondes.", "19": "Dix-neuf secondes.", "20": "Vingt secondes.", "21": "Vingt et un secondes.", "22": "Vingt-deux secondes.", "23": "Vingt-trois secondes.", "24": "Vingt-quatre secondes.", "25": "Vingt-cinq secondes.", "26": "Vingt-six secondes.", "27": "Vingt-sept secondes.", "28": "Vingt-huit secondes."},
+    "offer": {"2": "Deux en trente secondes.", "3": "Trois en trente secondes.", "4": "Quatre en trente secondes.", "5": "Cinq en trente secondes.", "6": "Six en trente secondes.", "7": "Sept en trente secondes.", "8": "Huit en trente secondes.", "9": "Neuf en trente secondes.", "10": "Dix en trente secondes.", "11": "Onze en trente secondes.", "12": "Douze en trente secondes.", "13": "Treize en trente secondes.", "14": "Quatorze en trente secondes.", "15": "Quinze en trente secondes.", "16": "Seize en trente secondes.", "17": "Dix-sept en trente secondes.", "18": "Dix-huit en trente secondes.", "19": "Dix-neuf en trente secondes.", "20": "Vingt en trente secondes.", "21": "Vingt et un en trente secondes.", "22": "Vingt-deux en trente secondes.", "23": "Vingt-trois en trente secondes.", "24": "Vingt-quatre en trente secondes.", "25": "Vingt-cinq en trente secondes.", "26": "Vingt-six en trente secondes.", "27": "Vingt-sept en trente secondes.", "28": "Vingt-huit en trente secondes.", "29": "Vingt-neuf en trente secondes.", "30": "Trente en trente secondes.", "31": "Trente et un en trente secondes.", "32": "Trente-deux en trente secondes.", "33": "Trente-trois en trente secondes."},
+    "number": {"0": "Zéro sur dix.", "1": "Un sur dix.", "2": "Deux sur dix.", "3": "Trois sur dix.", "4": "Quatre sur dix.", "5": "Cinq sur dix.", "6": "Six sur dix.", "7": "Sept sur dix.", "8": "Huit sur dix.", "9": "Neuf sur dix.", "10": "Dix sur dix."}
   },
   "strengths": { "off": "Non", "easy": "Facile", "normal": "Normal", "beast": "Bête" },
   "colors": { "ivory": "Ivoire", "brass": "Laiton", "coral": "Corail", "emerald": "Émeraude", "sapphire": "Saphir", "turquoise": "Turquoise", "plum": "Prune", "olive": "Olive" },

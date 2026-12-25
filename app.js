@@ -1,9 +1,9 @@
 // app.js: the screens, the House and the match. The rules live in game.js, the games in duels.js.
-import { ANIMALS, STRENGTHS, CRAZINESS, MISSIONS, dealCards, valueOf, edge, learn, level } from "./game.js";
+import { ANIMALS, STRENGTHS, CRAZINESS, MISSIONS, SURPRISES, dealCards, valueOf, edge, learn, level } from "./game.js";
 import { createDuel, raceTarget, catSize } from "./duels.js";
 import { FIGURES, FIGURE_STRENGTHS, playFigure, playDuelScene } from "./figures.js";
 import { watchFloor, holdButton, touchOrHold } from "./touch.js";
-import { allowed, unlock, play, purr, vibrate, say, hush, setLanguage, hasVoice } from "./sound.js";
+import { allowed, unlock, play, purr, vibrate, say, hush, setLanguage } from "./sound.js";
 
 const LANGUAGES = { en: "English", fr: "Français", ar: "العربية" };
 const AVATARS = ["lion", "wolf", "eagle", "fox", "owl", "panther", "bull", "horse", "gazelle", "falcon", "shark", "snake"];
@@ -32,7 +32,7 @@ const firstLanguage = () => ["fr", "ar"].find(code => navigator.language.startsW
 let house = read("bestia.house", newHouse());
 let settings = read("bestia.settings", {
   language: firstLanguage(),
-  length: 11, craziness: "funny", rest: "normal", forfeits: true, voice: true, sound: true, vibration: true, quiet: false,
+  length: 11, craziness: "funny", rest: "normal", forfeits: true, voice: true, character: "purring", sound: true, vibration: true, quiet: false,
 });
 const saveHouse = () => write("bestia.house", house);
 const saveSettings = () => write("bestia.settings", settings);
@@ -58,7 +58,7 @@ function colorsOf([a, b]) {
 const texts = {};
 const textAt = key => key.split(".").reduce((node, part) => node[part], texts[settings.language]);
 const safe = value => String(value).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-// t() is for the page, with every name and number isolated. spoken() is for the voice and for labels.
+// t() is for the page, with every name and number isolated. spoken() is plain text, for labels.
 const t = (key, values = {}) => textAt(key).replace(/\{(\w+)\}/g, (_, name) => `<bdi>${safe(values[name])}</bdi>`);
 const spoken = (key, values = {}) => textAt(key).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 // live() can change its language while it is on the screen. lineOf() picks one line of a list, and gives its key.
@@ -137,11 +137,11 @@ async function pokeCat() {
   if (poking) return;
   poking = true;
   const drawing = $("home-cat").querySelector(".cat");
-  const line = pick(textAt("cat.poked"));
+  const line = lineOf("cat.poked");
   await sleep(550);
   drawing.classList.add("peeking");
   await sleep(350);
-  $("story").innerHTML = safe(line);
+  $("story").innerHTML = t(line);
   say(line);
   await sleep(2600);
   drawing.classList.remove("peeking");
@@ -290,7 +290,7 @@ const offIn = form => Object.keys(ANIMALS).filter(a => form[a].value === "off").
 function formSays(key) {
   $("form-says").innerHTML = t(key);
   $("form-says").scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
-  say(spoken(key));
+  say(key);
 }
 
 function saveForm(form, player) {
@@ -342,7 +342,8 @@ function showSettings() {
       <fieldset class="segments"><legend>${t("settings.craziness")}</legend>${Object.keys(CRAZINESS).map(c => choice("craziness", c, t(`settings.crazinesses.${c}`), c === settings.craziness)).join("")}</fieldset>
       <fieldset class="segments"><legend>${t("settings.rest")}</legend>${Object.keys(RESTS).map(r => choice("rest", r, t(`settings.rests.${r}`), r === settings.rest)).join("")}</fieldset>
       ${toggle("forfeits", t("settings.forfeitsMore"))}
-      ${toggle("voice", hasVoice() ? "" : t("settings.noVoice"))}
+      ${toggle("voice")}
+      <fieldset class="segments"><legend>${t("settings.character")}</legend>${["calm", "purring", "beast"].map(c => choice("character", c, t(`settings.characters.${c}`), c === settings.character)).join("")}</fieldset>
       ${toggle("sound")}
       ${navigator.vibrate ? toggle("vibration") : ""}
       ${toggle("quiet", t("settings.quietMore"))}
@@ -358,6 +359,7 @@ function showSettings() {
     saveSettings();
     useSettings();
     if (target.name === "language") { useLanguage(target.value); showSettings(); $("settings").querySelector(`[value="${target.value}"]`).focus(); }
+    if (["voice", "character"].includes(target.name)) say("cat.poked.3"); // an example at once
     showHome();
   };
 }
@@ -372,27 +374,49 @@ async function eraseAll() {
   refresh();
 }
 
-function showRules() {
+// Everything is explained here. During a match, the page opens on the game that is being played.
+const chapter = (id, body) => `<section id="rules-${id}"><h3>${t(`rules.${id}.title`)}</h3>${body}</section>`;
+const point = ({ name, text }) => `<li><b>${safe(name)}</b><p>${withNumbers(text)}</p></li>`;
+const withNumbers = text => safe(text).replace(/\d+([.,]\d+)?/g, "<bdi>$&</bdi>");
+const GAMES_TOLD = ["mouse", "toy", "hot", "land", "echo", "stay", "paw", "race", "tug", "clock", "prove", "zoo"];
+
+const gameTold = (game, open) => `
+  <details name="game" ${open ? "open" : ""}><summary><svg class="sketch" viewBox="0 0 60 92" aria-hidden="true"><use href="#sketch-${game}"/></svg><span><b>${t(`games.${game}`)}</b><small>${withNumbers(textAt(`howToWin.${game}`))}</small></span></summary>
+    <dl>${["do", "win", "careful"].map(part => `<dt>${t(`rules.words.${part}`)}</dt><dd>${withNumbers(textAt(`rules.games.${game}.${part}`))}</dd>`).join("")}</dl></details>`;
+const cardTold = () => `
+  <div class="card-told"><span class="face front">${icon("frog")}<b>${t("games.race")}</b><small>${t("animals.frog")}</small><em>${SCRATCHES}${t("surprises.freeze")}</em></span>
+    <ul class="told">${["animal", "game", "surprise"].map(part => `<li>${withNumbers(textAt(`rules.card.${part}`))}</li>`).join("")}</ul></div>`;
+
+function showRules(now) {
   $("rules").innerHTML = `
     ${headOf("rules.title")}
     <div class="scene"></div>
-    <ol class="rules">${textAt("rules.list").map(rule => `<li><span>${safe(rule).replace(/\d+/g, "<bdi>$&</bdi>")}</span></li>`).join("")}</ol>
-    <p class="hint">${t("rules.help")}</p>
-    <h3>${t("rules.animals")}</h3>
-    <fieldset class="segments by-three">${Object.keys(FIGURES).map((a, i) => choice("animal", a, t(`animals.${a}`), !i)).join("")}</fieldset>
-    <div class="three"></div>`;
+    <ol class="rules">${textAt("rules.list").map(rule => `<li><span>${withNumbers(rule)}</span></li>`).join("")}</ol>
+    <nav class="chapters">${["match", "card", "screen", "games", "surprises", "secrets"].map(id => `<button data-go="${id}">${t(`rules.${id}.title`)}</button>`).join("")}<button data-go="animals">${t("rules.animals")}</button></nav>
+    ${chapter("match", `<ol class="rules steps">${textAt("rules.match.steps").map(point).join("")}</ol>`)}
+    ${chapter("card", cardTold())}
+    ${chapter("screen", `<ul class="told">${textAt("rules.screen.items").map(point).join("")}</ul>`)}
+    ${chapter("games", `<p class="hint">${t("rules.games.hint")}</p>${GAMES_TOLD.map(game => gameTold(game, game === now?.name)).join("")}`)}
+    ${chapter("surprises", `<p>${t("rules.surprises.intro")}</p><ul class="told">${Object.keys(SURPRISES).map(s => `<li><b>${SCRATCHES} ${t(`surprises.${s}`)}</b><p>${withNumbers(textAt(`rules.surprises.${s}`))}</p></li>`).join("")}</ul>`)}
+    ${chapter("secrets", `<ul class="told">${textAt("rules.secrets.items").map(point).join("")}<li><b>${t("rules.secrets.missions")}</b><p>${t("rules.secrets.missionsHint")}</p><ul class="missions">${Object.keys(MISSIONS).map(m => `<li>${t(`missions.${m}`)}</li>`).join("")}</ul></li></ul>`)}
+    <section id="rules-animals"><h3>${t("rules.animals")}</h3>
+      <fieldset class="segments by-three">${Object.keys(FIGURES).map((a, i) => choice("animal", a, t(`animals.${a}`), !i)).join("")}</fieldset>
+      <p class="how"></p><div class="three"></div></section>`;
   watchClose($("rules"));
   playDuelScene($("rules").querySelector(".scene"), "frog");
   $("rules").querySelector(".scene").insertAdjacentHTML("beforeend", cat("bored"));
+  for (const button of $("rules").querySelectorAll("[data-go]")) button.onclick = () => $(`rules-${button.dataset.go}`).scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
   const three = $("rules").querySelector(".three");
   const show = animal => {
     const [, , width, height] = FIGURES[animal].box;
     three.classList.toggle("wide", width > height);
+    $("rules").querySelector(".how").innerHTML = `${t(`rules.how.${ANIMALS[animal].type === "hold" ? "stay" : "move"}`)} ${withNumbers(textAt(`rules.how.${animal}`))}`;
     three.innerHTML = FIGURE_STRENGTHS.map(s => `<figure><div></div><figcaption><b>${t(`strengths.${s}`)}</b> ${t(`positions.${animal}.${positionOf(animal, s)}`)}</figcaption></figure>`).join("");
     three.querySelectorAll("div").forEach((box, i) => playFigure(box, animal, figureOf(animal, FIGURE_STRENGTHS[i])));
   };
   $("rules").querySelector("fieldset").onchange = event => show(event.target.value);
-  show(Object.keys(FIGURES)[0]);
+  show(now?.animal ?? Object.keys(FIGURES)[0]);
+  if (now?.animal) $("rules").querySelector(`[name="animal"][value="${now.animal}"]`).checked = true;
 }
 // "Quiet for the neighbors": the Beast Frog has no jump.
 const isQuietFrog = (animal, strength) => settings.quiet && animal === "frog" && strength === "beast";
@@ -437,10 +461,11 @@ const half = side => arena.querySelector(`.half[data-side="${side}"]`);
 const inHalf = (side, selector) => half(side).querySelector(selector);
 
 // Each screen of the match draws its two halves, each one turned toward its player.
+// Each half keeps the animal of its player in the corner, because the voice calls players by it.
 function setStage(name, content, middle = "") {
   arena.className = `arena ${name}`;
   arena.innerHTML = HALVES.map(side => `<section class="half ${side ? "top" : "bottom"}" data-side="${side}" style="--c: var(--${match.sides[side].color})">
-      <div class="tide"></div><div class="content">${content(side)}</div><div class="call" aria-live="assertive"></div></section>`).join("")
+      <div class="tide"></div><div class="content">${content(side)}</div><div class="call" aria-live="assertive"></div><span class="emblem">${icon(match.sides[side].player.avatar)}</span></section>`).join("")
     + `<div class="middle">${middle}</div>
        <button class="pause" data-control ${label("match.pause")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>`;
   holdButton(arena.querySelector(".pause"), 0.5, pause);
@@ -489,15 +514,17 @@ function call(html, seconds = 1.3) {
   }
 }
 // The same words, called and spoken.
-function announce(key, seconds, values) {
+function announce(key, seconds, values, ...lines) {
   call(live(`match.${key}`, values), seconds);
-  say(spoken(`say.${key}`, values));
+  return say(...(lines.length ? lines : [`say.${key}`]));
 }
 
 // ---------- The match: from one duel to the next ----------
 
 const STAYING = Object.keys(ANIMALS).filter(a => ANIMALS[a].type === "hold");
 const nameOf = side => match.sides[side].player.name;
+// The voice can't know the names, so it calls each player by the animal of the seal: "The Lion wins."
+const called = (line, side) => `say.${line}.${match.sides[side].player.avatar}`;
 // For the funny fact at the end.
 const count = (side, what) => { const { counted } = match.sides[side]; counted[what] = (counted[what] ?? 0) + 1; };
 
@@ -656,7 +683,7 @@ async function openFinal() {
   await wait(0.5);
   play("scratch");
   vibrate([60, 60, 60]);
-  say(spoken("say.final", { a: nameOf(0), b: nameOf(1) }));
+  say("say.final", called("call", 0), called("against", 1));
   await wait(4.6);
 }
 
@@ -693,7 +720,7 @@ async function readMissions() {
       <div class="actions"><button class="main" data-control>${live("match.hold")}</button><button class="second" data-control disabled>${live("match.known")}</button></div>`,
       `<div class="sitting ${side ? "to-top" : ""}">${cat("offended")}</div>`);
     play("tail");
-    say(spoken("say.mission", { name }));
+    say(called("mission", side));
     await untilRead(side);
   }
 }
@@ -723,13 +750,12 @@ async function revealMissions() {
       `<div class="sitting ${side ? "to-top" : ""}">${cat("awake")}</div>`);
     arena.classList.add("told");
     play("card");
-    const isSpoken = say(spoken("say.reveal", { name, mission: textAt(`missions.${mission}`) }));
-    await wait(isSpoken ? 4.6 : 3);
+    await wait(Math.max(3, 0.6 + say(called("reveal", side), `missions.${mission}`)));
     arena.classList.add("commented");
     if (isDone) match.sides[side].score++;
     play(isDone ? "scratch" : "half");
     tapTail(true);
-    say(spoken(`match.${result}`));
+    say(`match.${result}`);
     await wait(2.6);
   }
   match.step = "end";
@@ -767,7 +793,7 @@ async function pickCard(chooser, news, cards, look = "") {
         <span class="face reverse">${REVERSE}</span>
         <span class="face front">${c.front}</span>
       </span></button>`).join("")}</div>`);
-  say(spoken("match.chooses", { name }));
+  say(called("chooses", chooser));
   const buttons = [...arena.querySelectorAll(".card")];
   for (const button of buttons) { button.classList.add("dealt"); play("card"); await wait(0.22); }
   await wait(0.35);
@@ -798,8 +824,7 @@ async function getReady({ animal, game, surprise, toWin }) {
     playFigure(inHalf(side, ".motion"), animal, figureOf(animal, strengthOf(side, animal)), true);
   }
   look(match.favorite);
-  const words = { animal: textAt(`animals.${animal}`), game: textAt(`games.${game}`) };
-  say(surprise ? spoken("say.readySurprise", { ...words, surprise: textAt(`surprises.${surprise}`), more: textAt(`whatHappens.${surprise}`) }) : spoken("say.ready", words));
+  say(`animals.${animal}`, `games.${game}`, ...(surprise ? ["say.surprise", `surprises.${surprise}`, `whatHappens.${surprise}`] : []), "say.ready");
   onFingers = () => HALVES.forEach(side => {
     half(side).classList.toggle("touched", fingers[side] > 0);
     inHalf(side, ".finger span").innerHTML = fingers[side] ? live("match.waiting", { name: nameOf(1 - side) }) : live("match.finger");
@@ -818,7 +843,7 @@ async function countDown() {
     const line = lineOf("cat.falseStart");
     wakeUp();
     play("half");
-    say(textAt(line));
+    say(line);
     call(live(line), 2);
     await wait(2);
   }
@@ -828,7 +853,7 @@ async function countThree() {
     call(`<bdi>${n}</bdi>`, 0);
     for (const node of arena.querySelectorAll(".call span")) pop(node, 1.35);
     play("drum");
-    say(spoken(`say.count.${n}`));
+    say(`say.count.${n}`);
     tapTail();
     let left = 1, lifted = 0;
     await frames(passed => {
@@ -901,10 +926,9 @@ async function playDuel({ animal, game, surprise = null, animals, toWin }) {
   showScores(duel);
   HALVES.forEach(side => paintTiles(duel, side));
   if (game === "clock") {
-    announce("clock", 2.4, { n: duel.goal });
-    await wait(2.4);
+    await wait(Math.max(2.4, 0.3 + announce("clock", 2.4, { n: duel.goal }, `say.clock.${duel.goal}`)));
   }
-  if (game !== "paw") shoutGo();
+  if (!["paw", "prove"].includes(game)) shoutGo(); // these two begin with their own words
   const follow = follower(duel);
   await frames(passed => {
     if (match.resuming) return false;
@@ -952,7 +976,7 @@ function follower(duel) {
     // "Don't let go": the cat tries to distract them.
     if (duel.name === "stay" && !duel.breakLeft && (tease -= passed) <= 0) {
       tease = 8 + Math.random() * 4;
-      say(textAt(lineOf("cat.stay")));
+      say(lineOf("cat.stay"));
     }
   };
 }
@@ -1030,7 +1054,7 @@ const DUEL_SHOW = {
     look(side);
     for (const s of HALVES) half(s).classList.toggle("watching", s !== side);
     if (duel.notes.length) play("turn");
-    else say(nameOf(side));
+    else say(called("call", side));
   },
   note(duel, side, { note, wrong }) {
     if (wrong) return play("growl");
@@ -1048,7 +1072,7 @@ const DUEL_SHOW = {
     arena.classList.toggle("no-more", n >= duel.game.most(duel));
     look(side);
     play("press");
-    say(spoken("say.offer", { n }));
+    say(`say.offer.${n}`);
   },
   prove(duel, side, n) {
     showScores(duel);
@@ -1056,7 +1080,7 @@ const DUEL_SHOW = {
     half(1 - side).classList.add("watching");
     look(side);
     play("scratch");
-    announce("proveIt", 3.6, { name: nameOf(side), n });
+    duel.breakFor(0.3 + announce("proveIt", 3.6, { name: nameOf(side), n }, called("proveIt", side), `say.offer.${n}`)); // "Go!" waits for the end of the sentence
   },
   tooEarly(duel, side) {
     count(side, "early");
@@ -1066,7 +1090,7 @@ const DUEL_SHOW = {
     shake(inHalf(side, ".score"));
     if (performance.now() - lastHalf < 5000) return;
     lastHalf = performance.now();
-    say(textAt(lineOf(duel.animal === "frog" ? "cat.halfFrog" : "cat.half")));
+    say(lineOf(duel.animal === "frog" ? "cat.halfFrog" : "cat.half"));
   },
   nextPoint() {
     wakeUp(2);
@@ -1124,7 +1148,7 @@ const DUEL_SHOW = {
     play("scratch");
     wakeUp(2);
     showPosition(animal, 3.8);
-    say(duel.name === "zoo" ? textAt(`animals.${animal}`) : spoken("say.newAnimal", { animal: textAt(`animals.${animal}`) }));
+    say(...(duel.name === "zoo" ? [] : ["say.newAnimal"]), `animals.${animal}`);
   },
   otherLimb(duel, _, limb) {
     play("scratch");
@@ -1175,11 +1199,10 @@ async function showVerdict(duel, points, revenge) {
   arena.classList.add("told");
   play("scratch");
   play("win");
-  const isSpoken = say(spoken(points > 1 ? "say.verdictPoints" : "say.verdict", { name, n: points }));
-  await wait(isSpoken ? 1.9 : 1);
+  await wait(Math.max(1, 0.4 + say(called(points > 1 ? `wins${points}` : "wins", winner))));
   arena.classList.add("commented");
-  say(marks ? spoken("say.noise", { a: nameOf(0), x: marks[0], b: nameOf(1), y: marks[1] }) : textAt(line));
-  return revenge ? waitForRevenge(match.sides[loser]) : void await wait(3.6);
+  const talk = say(...(marks ? ["say.noise", ...HALVES.flatMap(side => [called("call", side), `say.number.${marks[side]}`])] : [line]));
+  return revenge ? waitForRevenge(match.sides[loser]) : void await wait(Math.max(3.6, 0.8 + talk));
 }
 
 // Six seconds to ask for it, once per match.
@@ -1199,7 +1222,7 @@ async function waitForRevenge(loser) {
   play("scratch");
   vibrate([40, 40, 80]);
   call(live("match.revenge"), 2.6);
-  say(textAt(line));
+  say(line);
   await wait(2.6);
   return true;
 }
@@ -1248,14 +1271,11 @@ async function crown(winner, belt) {
   play("scratch");
   play("win");
   vibrate([80, 60, 160]);
-  const isSpoken = say(spoken("say.winsMatch", { name }));
-  await wait(isSpoken ? 2.4 : 1.4);
+  await wait(Math.max(1.4, 0.5 + say(called("beast", winner))));
   arena.classList.add("commented");
-  if (belt) {
-    play("drum");
-    say(spoken(`match.belt.${belt}`, { name }));
-  }
-  await wait(belt ? 3.2 : 1.6);
+  if (!belt) return wait(1.6);
+  play("drum");
+  await wait(Math.max(3.2, 0.5 + say(called(belt, winner))));
 }
 const addScratches = side => inHalf(side, ".tide").insertAdjacentHTML("afterend", `<svg class="scratches" viewBox="0 0 120 80" preserveAspectRatio="none"><use href="#scratches"/></svg>`);
 
@@ -1269,7 +1289,7 @@ async function payForfeit(winner) {
     ${side === loser ? `<button class="main" data-control>${live("match.fine")}</button>` : ""}`,
     `<div class="sitting ${loser ? "to-top" : ""}">${cat("bored")}</div>`);
   play("scratch");
-  say(`${spoken("match.pays", { name: nameOf(loser) })}. ${textAt(paid)}.`);
+  say(called("pays", loser), paid);
   await untilLeft(done => inHalf(loser, ".main").addEventListener("pointerdown", () => { if (!match.paused) done(); }));
   play("press");
 }
@@ -1285,7 +1305,7 @@ async function offerHarder(side) {
     if (!harder || level(xp[animal] ?? 0) >= 5 || level(player.xp[animal]) < 5) continue;
     match.paused = true;
     $("note").classList.toggle("to-top", side === 1);
-    say(spoken("match.harder", { name: player.name, animal: textAt(`animals.${animal}`) }));
+    say(called("call", side), `say.harder.${animal}`);
     if (await ask(t("match.harder", { name: player.name, animal: textAt(`animals.${animal}`) }), [["words.yes", true], ["match.notNow", false]])) {
       player.strength[animal] = harder;
       saveHouse();
@@ -1313,7 +1333,7 @@ async function showResult(winner) {
   addScratches(winner);
   arena.classList.add("told");
   let answered = false;
-  wait(1.2).then(() => { if (!answered) say(textAt(line)); }, () => {});
+  wait(1.2).then(() => { if (!answered) say(line); }, () => {});
   return untilLeft(done => {
     for (const button of arena.querySelectorAll("[data-again]")) button.addEventListener("pointerdown", () => {
       if (match.paused) return;
@@ -1334,10 +1354,11 @@ async function pause() {
   for (;;) {
     const answer = await ask(live("match.paused"), [["match.resume", "go"], ["rules.title", "rules"], ["settings.title", "settings"], ["match.leave", "leave"]], "asleep");
     if (answer === "leave") return match.leave();
-    if (answer === "rules") showRules();
+    if (answer === "rules") showRules(match.duel);
     else if (answer === "settings") showSettings();
     else break;
     $(answer).showModal();
+    if (answer === "rules") $("rules").querySelector("details[open]")?.scrollIntoView();
     await new Promise(done => $(answer).addEventListener("close", done, { once: true }));
   }
   floor.forget();

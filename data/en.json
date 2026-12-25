@@ -56,8 +56,7 @@
     "crazinesses": { "calm": "Calm", "funny": "Funny", "crazy": "Crazy" },
     "rest": "Rest",
     "rests": { "short": "Short, 20 s", "normal": "Normal, 40 s", "long": "Long, 60 s" },
-    "voice": "Voice",
-    "noVoice": "This device has no voice for this language. Very large words replace it.",
+    "voice": "Voice", "character": "The cat's voice", "characters": { "calm": "Calm", "purring": "Purring", "beast": "Beast" },
     "sound": "Sound",
     "vibration": "Vibration",
     "quiet": "Quiet for the neighbors",
@@ -79,8 +78,142 @@
       "The final is the Zoo: the animal changes every 10 seconds.",
       "Clear the floor. Stop if something hurts. The cat won't help you."
     ],
-    "help": "The cat helps the weaker player a little. He will never say how much.",
-    "animals": "The animals"
+    "animals": "The animals",
+    "words": {
+      "do": "What you do",
+      "win": "How you win",
+      "careful": "Careful"
+    },
+    "match": {
+      "title": "A match, step by step",
+      "steps": [
+        { "name": "The secret mission", "text": "The cat says “Look away!”. One player holds the button and reads a mission. Then the other player does the same. Tell nobody. If your mission is done at the end, you get 1 extra point." },
+        { "name": "The cards", "text": "Three cards turn over and one player touches one of them. Both of you play that card. The cat decides who chooses first. After that, the loser of the last duel chooses." },
+        { "name": "Get ready", "text": "The moving figure shows your position. Take it, and put one finger on your side. When both fingers are there, the cat counts 3, 2, 1. If a finger leaves, he starts again." },
+        { "name": "The duel", "text": "Stay in your animal and play the game on your own half of the screen. It lasts 20 to 60 seconds. If the points are equal at the end, the next point wins." },
+        { "name": "The points", "text": "A duel gives 1 point. Every fifth duel gives 2. The final gives 3." },
+        { "name": "Revenge", "text": "After losing, you have 6 seconds to press Revenge. The same duel starts again after 15 seconds, for 2 points. Each player can do it once per match, but not in the final." },
+        { "name": "The rest", "text": "Breathe while the cat purrs. To continue sooner, both touch the screen together." },
+        { "name": "The final", "text": "The last duel is always the Zoo. The animal changes every 10 seconds, and each player has 5 lives." },
+        { "name": "The missions come out", "text": "The cat shows the two secret missions, one by one, and gives their points. If the match is equal, one last First paw decides." },
+        { "name": "The belt", "text": "There is only one belt in the House. The first winner takes it. After that, you must beat the person who wears it." },
+        { "name": "The forfeit", "text": "The winner picks 1 of 3 cards, and the loser does what it says. You can turn this off in Settings." }
+      ]
+    },
+    "card": {
+      "title": "How to read a card",
+      "animal": "The animal: the position you must keep, or the movement you must repeat.",
+      "game": "The game: what you do with your hand on the screen.",
+      "surprise": "Three scratches: a surprise that changes the duel. Many cards have none."
+    },
+    "screen": {
+      "title": "On the screen during a duel",
+      "items": [
+        { "name": "Your half", "text": "Touch only the half in front of you. It has your color and your score." },
+        { "name": "The Down button", "text": "The phone can't see your body, so it trusts you. If a knee falls, if you stand up or if you rest, hold Down for a moment. You lose the duel. In the Zoo, you lose one life." },
+        { "name": "The cat's eyes", "text": "They look at the player he prefers in this duel. He chooses by chance, and it changes nothing." },
+        { "name": "The Pause button", "text": "Hold it for half a second to stop, to read these rules or to leave the match." },
+        { "name": "The voice", "text": "It calls you by the animal on your seal: “The Lion wins.” In Settings, he has three voices." }
+      ]
+    },
+    "games": {
+      "title": "The games",
+      "hint": "Touch a game to see how it works.",
+      "mouse": {
+        "do": "A mouse appears on each side at the same moment. Touch yours before it leaves.",
+        "win": "Catch the most mice in 30 seconds.",
+        "careful": "The mice leave faster and faster."
+      },
+      "toy": {
+        "do": "Catch the mice, but leave the clockwork ones alone. They are gray, with a key on their back.",
+        "win": "Have the most points after 30 seconds. A real mouse gives 1 point.",
+        "careful": "Touching a clockwork mouse takes 1 point away."
+      },
+      "hot": {
+        "do": "One mouse runs from one side to the other. When it is on your side, touch it to send it back.",
+        "win": "Reach 3 points first. When a player misses the mouse, the other one gets a point.",
+        "careful": "It runs faster after each touch."
+      },
+      "land": {
+        "do": "There are 12 tiles, 6 in each color. On your half, touch the tiles that have the other player's color. They take yours.",
+        "win": "Have the most tiles in your color after 30 seconds.",
+        "careful": "If you touch a tile that is already yours, you give it away."
+      },
+      "echo": {
+        "do": "Each side has 4 pads, and each pad has its own note. Play the notes you heard, in the same order, then add one new note. Then it is the other player's turn.",
+        "win": "You win when the other player makes a mistake.",
+        "careful": "4 seconds without a touch is a mistake too."
+      },
+      "stay": {
+        "do": "Put one finger on the spot and never lift it. The spot moves, so follow it.",
+        "win": "Keep your finger there longer than the other player.",
+        "careful": "After about 25 seconds the spot moves faster, and the cat talks to distract you."
+      },
+      "paw": {
+        "do": "The cat says “Not yet… not yet…”. When a mouse appears in the middle, touch your side as fast as you can.",
+        "win": "Be the first to touch. The first player with 3 points wins.",
+        "careful": "If you touch before the mouse appears, the other player gets the point."
+      },
+      "race": {
+        "do": "Make the whole movement of your animal, touch your side, and start again. Each touch counts one movement.",
+        "win": "Finish first: 16 Frogs, 10 Seals, 12 Flamingos, 8 Turtles or 6 Cheetahs. Easy and Beast have fewer.",
+        "careful": "A touch that comes too fast doesn't count."
+      },
+      "tug": {
+        "do": "A rope joins the two sides. Each whole movement, then a touch, pulls it one step toward you.",
+        "win": "Be 6 steps ahead. After 45 seconds, the player who is ahead wins.",
+        "careful": "If you slow down, the other player pulls everything back."
+      },
+      "clock": {
+        "do": "The cat gives a time, for example 20 seconds, then hides the clock. Keep moving and count in your head. When you think it is time, hold your finger on your side.",
+        "win": "Be the closest to the time.",
+        "careful": "You can't just wait. Without at least 5 Frogs, 3 Seals, 4 Flamingos, 2 Turtles or 2 Cheetahs, you lose."
+      },
+      "prove": {
+        "do": "The cat announces how many movements someone will do in 30 seconds. In turn, each player says 1 more, 2 more, or “Prove it!”.",
+        "win": "The last player who made an offer must do it. If it works, that player wins. If not, the other one wins.",
+        "careful": "6 seconds without an answer means “Prove it!”."
+      },
+      "zoo": {
+        "do": "Catch the mice while the cat calls a new animal every 10 seconds: Bear, Hen, Crocodile, Starfish, then again. You have 4 seconds to change position.",
+        "win": "You have 5 lives. The last player with lives wins.",
+        "careful": "Each mouse you miss costs one life, and so does Down."
+      }
+    },
+    "surprises": {
+      "title": "The surprises",
+      "intro": "When a card has three scratches, one of these happens, for both players. In Settings, Craziness decides how often.",
+      "weakHand": "Play with the hand you don't write with.",
+      "noise": "Make your animal's noise with every touch. Then the cat gives each of you a mark out of 10. It is pure chance, and it gives no points.",
+      "swap": "At half time, you have 5 seconds to run around the phone and take the other side. Your score comes with you.",
+      "sleepingCat": "The cat lies down on the screen and turns over slowly. Touching him costs 1 point. In Echo, he only growls.",
+      "dark": "The screen goes black. Only the sounds tell you what happens.",
+      "newAnimal": "At half time, the cat calls another animal. You have 4 seconds to change position, then the game continues.",
+      "freeze": "The cat shouts “Freeze!” twice during the duel. Any touch in the next 2 seconds costs 1 point."
+    },
+    "secrets": {
+      "title": "The secrets",
+      "items": [
+        { "name": "The help", "text": "The cat remembers who is stronger with each animal, and makes the game a little harder for that player. He will never say how much." },
+        { "name": "Animals that grow", "text": "Each duel gives 1 point to your animal, and 2 if you win. It goes up to level 10. At level 5, the cat proposes a harder version." },
+        { "name": "Your strength", "text": "Each animal has three versions: Easy, Normal and Beast. Two players can play the same card in different versions. On your page in the House, you can change them, and turn off 3 animals." }
+      ],
+      "missions": "The 8 secret missions",
+      "missionsHint": "You get one of them. “Most of your duels” means more than half. Revenges count, but the final doesn't."
+    },
+    "how": {
+      "stay": "This animal stays still. You hold the position and play with one hand.",
+      "move": "This animal moves. Each whole movement ends with one touch on your side.",
+      "crocodile": "On your forearms and toes, with your body straight like a board.",
+      "starfish": "On one forearm, on your side, with your body straight. At half time, change arm.",
+      "bear": "On your hands and feet, with a flat back and your knees close to the floor.",
+      "hen": "Stay down in a squat. Don't stand up, and don't sit down.",
+      "frog": "Stand, go down, touch, and stand up again. At least 0.9 seconds between two touches.",
+      "seal": "One push-up, then touch with one hand. At least 1.1 seconds between two touches.",
+      "flamingo": "Stand on one leg, lean forward, touch, and stand up again. At half time, change leg. At least 1.3 seconds between two touches.",
+      "turtle": "Lie on your back, sit up, touch, and lie down again. At least 2.5 seconds between two touches.",
+      "cheetah": "Touch your side, run to the wall, touch it, come back and touch your side again. At least 4 seconds between two touches."
+    }
   },
   "match": {
     "waits": "A match isn't finished: {a} {x} – {y} {b}. Shall we continue?",
@@ -157,28 +290,38 @@
     }
   },
   "say": {
-    "mission": "Look away! This is only for {name}.",
-    "reveal": "The secret mission of {name}. {mission}",
-    "ready": "{animal}. {game}. One finger each, and take the position.",
-    "readySurprise": "{animal}. {game}. Surprise: {surprise}. {more} One finger each, and take the position.",
-    "count": { "3": "Three", "2": "Two", "1": "One" },
+    "called": {"lion": "the Lion", "wolf": "the Wolf", "eagle": "the Eagle", "fox": "the Fox", "owl": "the Owl", "panther": "the Panther", "bull": "the Bull", "horse": "the Horse", "gazelle": "the Gazelle", "falcon": "the Falcon", "shark": "the Shark", "snake": "the Snake"},
+    "call": "{player}!",
+    "wins": "{player} wins.",
+    "wins2": "{player} wins two points.",
+    "wins3": "{player} wins three points.",
+    "beast": "The beast is {player}!",
+    "against": "Against {player}.",
+    "mission": "Look away! This is only for {player}.",
+    "reveal": "The secret mission of {player}.",
+    "chooses": "{player} chooses.",
+    "proveIt": "{player} must prove it!",
+    "pays": "{player} pays.",
+    "takes": "{player} takes the belt!",
+    "keeps": "{player} keeps the belt.",
+    "harder": "Your {animal} is too good for this. Shall we make it harder?",
+    "ready": "One finger each, and take the position.",
+    "surprise": "Surprise!",
+    "count": {"3": "Three.", "2": "Two.", "1": "One."},
     "go": "Go!",
     "firstPaw": "First paw. Not yet.",
     "notYet": "Not yet… not yet…",
     "nextPoint": "Next point wins.",
-    "clock": "{n} seconds.",
-    "offer": "I can do {n} in 30 seconds.",
-    "proveIt": "{name}, prove it! {n}.",
     "freeze": "Freeze!",
     "swap": "Change sides! Run!",
-    "newAnimal": "New animal! {animal}!",
+    "newAnimal": "New animal!",
     "arm": "Other arm!",
     "leg": "Other leg!",
-    "noise": "For the noise, out of 10. {a}: {x}. {b}: {y}.",
-    "final": "The final: the Zoo. {a} against {b}.",
-    "verdict": "{name} wins.",
-    "verdictPoints": "{name} wins {n} points.",
-    "winsMatch": "The beast is {name}."
+    "noise": "The marks for the noise.",
+    "final": "The final: the Zoo.",
+    "clock": {"15": "Fifteen seconds.", "16": "Sixteen seconds.", "17": "Seventeen seconds.", "18": "Eighteen seconds.", "19": "Nineteen seconds.", "20": "Twenty seconds.", "21": "Twenty-one seconds.", "22": "Twenty-two seconds.", "23": "Twenty-three seconds.", "24": "Twenty-four seconds.", "25": "Twenty-five seconds.", "26": "Twenty-six seconds.", "27": "Twenty-seven seconds.", "28": "Twenty-eight seconds."},
+    "offer": {"2": "Two in thirty seconds.", "3": "Three in thirty seconds.", "4": "Four in thirty seconds.", "5": "Five in thirty seconds.", "6": "Six in thirty seconds.", "7": "Seven in thirty seconds.", "8": "Eight in thirty seconds.", "9": "Nine in thirty seconds.", "10": "Ten in thirty seconds.", "11": "Eleven in thirty seconds.", "12": "Twelve in thirty seconds.", "13": "Thirteen in thirty seconds.", "14": "Fourteen in thirty seconds.", "15": "Fifteen in thirty seconds.", "16": "Sixteen in thirty seconds.", "17": "Seventeen in thirty seconds.", "18": "Eighteen in thirty seconds.", "19": "Nineteen in thirty seconds.", "20": "Twenty in thirty seconds.", "21": "Twenty-one in thirty seconds.", "22": "Twenty-two in thirty seconds.", "23": "Twenty-three in thirty seconds.", "24": "Twenty-four in thirty seconds.", "25": "Twenty-five in thirty seconds.", "26": "Twenty-six in thirty seconds.", "27": "Twenty-seven in thirty seconds.", "28": "Twenty-eight in thirty seconds.", "29": "Twenty-nine in thirty seconds.", "30": "Thirty in thirty seconds.", "31": "Thirty-one in thirty seconds.", "32": "Thirty-two in thirty seconds.", "33": "Thirty-three in thirty seconds."},
+    "number": {"0": "Zero out of ten.", "1": "One out of ten.", "2": "Two out of ten.", "3": "Three out of ten.", "4": "Four out of ten.", "5": "Five out of ten.", "6": "Six out of ten.", "7": "Seven out of ten.", "8": "Eight out of ten.", "9": "Nine out of ten.", "10": "Ten out of ten."}
   },
   "strengths": { "off": "Off", "easy": "Easy", "normal": "Normal", "beast": "Beast" },
   "colors": { "ivory": "Ivory", "brass": "Brass", "coral": "Coral", "emerald": "Emerald", "sapphire": "Sapphire", "turquoise": "Turquoise", "plum": "Plum", "olive": "Olive" },
