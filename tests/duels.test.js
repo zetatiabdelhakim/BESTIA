@@ -332,6 +332,7 @@ test("zoo: Down costs one life and the game continues; losing the last life toge
 
 // ---------- Every game ----------
 
+const LOSERS = { land: () => takesTiles(2) }; // alone, a player would have all 12 tiles before half time
 const WINNERS = { mouse: () => catches(1), toy: () => catches(1), hot: () => sendsBack(1), land: () => takesTiles(0.7), echo: () => repeats(), stay: () => follows(), paw: () => answersPaw(0.2), race: a => every(SHORTEST_MOVE[a] * 1.1), tug: a => every(SHORTEST_MOVE[a] * 1.1), clock: a => stops(0.5, SHORTEST_MOVE[a] * 1.1), prove: a => offers(() => 0, SHORTEST_MOVE[a] * 1.1) };
 
 test("every game with every animal that it allows: a win for each side", () => {
@@ -365,7 +366,7 @@ test("no duel lasts much more than 60 s, whatever the players do", () => {
 
 test("every surprise with every game and animal that allow it ends with the right winner", () => {
   for (const [surprise, games] of Object.entries(SURPRISES)) for (const game of games) for (const animal of GAMES[game]) for (const best of [0, 1]) for (const floor of [FLOOR, BIG]) {
-    const players = [nobody, nobody];
+    const players = [0, 1].map(() => LOSERS[game]?.() ?? nobody);
     players[best] = WINNERS[game](animal);
     const { winner, events } = play({ game, animal, surprise, players, floor, first: game === "prove" ? best : 1 - best });
     // Two surprises can punish a good player: there, the duel only has to finish.
@@ -410,7 +411,7 @@ test("the sleeping cat: a third of the screen, the same for both sides; touching
 });
 test("Starfish changes arm and Flamingo changes leg at half time, once", () => {
   for (const [animal, limb] of [["starfish", "arm"], ["flamingo", "leg"]]) for (const game of Object.keys(GAMES).filter(g => GAMES[g].includes(animal))) {
-    const good = WINNERS[game](animal), lazy = game === "echo" ? repeats(6) : game === "stay" ? follows(30) : nobody;
+    const good = WINNERS[game](animal), lazy = game === "echo" ? repeats(6) : game === "stay" ? follows(30) : LOSERS[game]?.() ?? nobody;
     const { events } = play({ animal, game, players: [good, lazy] });
     const changes = events.filter(e => e.name === "otherLimb");
     assert.equal(changes.length, 1, `${animal} ${game}`);
@@ -444,6 +445,40 @@ test("every game has the same shape and is allowed by game.js", () => {
   assert.deepEqual(Object.keys(GAMES).sort(), Object.keys(DUELS).filter(g => g !== "zoo").sort());
   for (const [name, game] of Object.entries(DUELS)) for (const part of ["start", "tick", "touch"]) assert.equal(typeof game[part], "function", `${name}.${part}`);
 });
+test("territory: while nobody has everything, both players always have a tile to touch", () => {
+  for (let seed = 1; seed < 400; seed++) for (const surprise of [null, ...Object.keys(SURPRISES).filter(s => SURPRISES[s].includes("land"))]) for (const help of [[0, 0], [0.5, 0], [0, 1]]) {
+    const sloppy = pace => { let next = 1; return (duel, side) => {
+      if (duel.elapsed < next) return;
+      next = duel.elapsed + pace;
+      const mine = duel.tiles.filter(o => o === duel.sides[side].player).length, home = duel.tiles.slice(side * 6, side * 6 + 6);
+      if (mine < 12) assert.ok(home.some(o => o !== duel.sides[side].player) , `seed ${seed} ${surprise} ${help}: side ${side} has ${mine} tiles and nothing to touch`);
+      duel.touch(side, center(duel.floor, DUELS.land.cells, duel.rng() < 0.2 ? Math.floor(duel.rng() * 6) : Math.max(0, home.findIndex(o => o !== duel.sides[side].player))));
+    }; };
+    const { result } = play({ animal: "bear", game: "land", surprise, help, seed, players: [sloppy(0.3 + seed % 5 / 10), sloppy(0.5)] });
+    assert.ok(result);
+  }
+});
+test("territory: a player who keeps all 12 tiles for 3 seconds wins at once", () => {
+  const { result, duel } = play({ animal: "bear", game: "land", players: [takesTiles(0.5), nobody] });
+  assert.deepEqual(result, { winner: 0, why: "points" });
+  assert.ok(duel.time < 8 && duel.sides[0].score === 12, `${duel.time}`);
+});
+test("the sleeping cat never comes in Territory, where he would hide whole tiles", () => {
+  assert.ok(!SURPRISES.sleepingCat.includes("land"));
+});
+test("the screen changes size in the middle of a duel: everything stays under the finger", () => {
+  const small = { ...FLOOR, height: 240, board: { ...FLOOR.board, height: 150 }, busy: [] };
+  for (const game of ["mouse", "toy", "hot", "stay", "land", "echo"]) {
+    const duel = createDuel({ animal: "bear", game, floor: FLOOR, sides: [{ help: 0 }, { help: 0 }] }).begin();
+    for (let i = 0; i < 90; i++) duel.tick(STEP);
+    const before = structuredClone({ mice: duel.mice, runner: duel.runner, spots: duel.spots });
+    duel.resize(small);
+    assert.equal(duel.floor, small);
+    if (before.mice?.[0]) assert.ok(Math.abs(duel.mice[0].y - before.mice[0].y * 240 / 284) < 0.01);
+    if (before.runner) assert.ok(Math.abs(duel.runner.to.y - before.runner.to.y * 240 / 284) < 0.01);
+    if (before.spots) assert.ok(Math.abs(duel.spots[1].y - before.spots[1].y * 240 / 284) < 0.01);
+  }
+});
 test("the place under a finger on a board", () => {
   const { board } = FLOOR, cells = DUELS.land.cells;
   for (let i = 0; i < 6; i++) assert.equal(cellAt(board, cells, center(FLOOR, cells, i)), i);
@@ -453,4 +488,12 @@ test("the hidden help goes to the weaker player", () => {
   const a = { rating: {} }, b = { rating: {} };
   for (let i = 0; i < 3; i++) learn(a, b, "frog");
   assert.ok(edge(a, b, "frog") > 0 && edge(b, a, "frog") < 0);
+});
+
+test("a surprise never contradicts the animal of its card", () => {
+  const strength = Object.fromEntries(Object.keys(ANIMALS).map(a => [a, "normal"])), two = [{ strength, rating: {} }, { strength, rating: {} }];
+  for (let i = 0; i < 5000; i++) for (const { animal, surprise } of dealCards(two, [], "crazy")) {
+    if (animal === "starfish") assert.ok(!["swap", "weakHand"].includes(surprise), "the Starfish changes arm at half time");
+    if (animal === "flamingo") assert.notEqual(surprise, "swap", "the Flamingo changes leg at half time");
+  }
 });

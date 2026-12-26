@@ -19,9 +19,11 @@ export const GAMES = {
 };
 export const SURPRISES = {
   weakHand: Object.keys(GAMES), serious: Object.keys(GAMES), swap: ["mouse", "toy", "hot", "land", "race", "tug"],
-  sleepingCat: ["mouse", "toy", "hot", "land", "echo"], dark: ["paw", "race", "tug"],
+  sleepingCat: ["mouse", "toy", "hot", "echo"], dark: ["paw", "race", "tug"],
   newAnimal: ["mouse", "toy", "hot", "land"], freeze: ["race", "tug", "land", "mouse"],
 };
+// At half time the Starfish changes arm and the Flamingo changes leg: nobody can also run around the phone, or keep the same hand.
+const DOES_NOT_FIT = { starfish: ["swap", "weakHand"], flamingo: ["swap"] };
 export const CRAZINESS = { calm: 0.2, funny: 0.5, crazy: 0.85 };
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
@@ -42,7 +44,7 @@ export function dealCards(players, history, craziness, rng = Math.random) {
     const options = pool.filter(d => d.animal === animal);
     const least = Math.min(...options.map(played));
     const card = pick(options.filter(d => played(d) === least), rng);
-    const surprises = Object.keys(SURPRISES).filter(s => SURPRISES[s].includes(card.game));
+    const surprises = Object.keys(SURPRISES).filter(s => SURPRISES[s].includes(card.game) && !DOES_NOT_FIT[card.animal]?.includes(s));
     cards.push({ ...card, surprise: rng() < CRAZINESS[craziness] ? pick(surprises, rng) : null });
     pool = pool.filter(d => d.animal !== animal);
     const otherGames = pool.filter(d => !cards.some(c => c.game === d.game));

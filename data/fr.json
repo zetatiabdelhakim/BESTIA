@@ -90,7 +90,7 @@
         { "name": "La mission secrète", "text": "Le chat dit : « Regardez ailleurs ! ». Une personne maintient le bouton et lit sa mission. Puis c'est au tour de l'autre. N'en parlez à personne. Si votre mission est réussie à la fin, vous gagnez 1 point de plus." },
         { "name": "Les cartes", "text": "Trois cartes se retournent, et l'un de vous en touche une. Vous jouez tous les deux cette carte. Le chat décide qui choisit en premier. Ensuite, c'est la personne qui a perdu le dernier duel." },
         { "name": "En position", "text": "Le personnage animé montre votre position. Prenez-la, et posez un doigt de votre côté. Quand les deux doigts sont là, le chat compte 3, 2, 1. Si un doigt se lève, il recommence." },
-        { "name": "Le duel", "text": "Restez dans votre animal et jouez sur votre moitié de l'écran. Cela dure de 20 à 60 secondes. En cas d'égalité à la fin, le prochain point gagne." },
+        { "name": "Le duel", "text": "Restez dans votre animal et jouez sur votre moitié de l'écran. En cas d'égalité à la fin du temps, le prochain point gagne. Si rien n'est décidé après 60 secondes, une seule Première patte décide." },
         { "name": "Les points", "text": "Un duel vaut 1 point. Un duel sur cinq en vaut 2. La finale en vaut 3." },
         { "name": "La revanche", "text": "Après une défaite, vous avez 6 secondes pour appuyer sur « Revanche ». Le même duel recommence 15 secondes plus tard, pour 2 points. Chacun y a droit une fois par match, mais pas en finale." },
         { "name": "Le repos", "text": "Respirez pendant que le chat dort. Pour continuer plus tôt, touchez l'écran ensemble." },
@@ -135,8 +135,8 @@
         "careful": "Elle court plus vite après chaque toucher."
       },
       "land": {
-        "do": "Il y a 12 cases, 6 de chaque couleur. Sur votre moitié, touchez les cases de la couleur adverse. Elles prennent la vôtre.",
-        "win": "Ayez le plus de cases de votre couleur après 30 secondes.",
+        "do": "Il y a 12 cases, 6 sur chaque moitié. Sur la vôtre, touchez les cases de la couleur adverse. Chacune devient à vous, et vous en volez aussi une en face.",
+        "win": "Ayez le plus de cases de votre couleur après 30 secondes. Si vous gardez les 12 pendant 3 secondes, vous gagnez tout de suite.",
         "careful": "Si vous touchez une case déjà à vous, vous la donnez."
       },
       "echo": {
@@ -212,7 +212,7 @@
       "seal": "Une pompe, puis touchez d'une main. Au moins 1,1 seconde entre deux touchers.",
       "flamingo": "Sur une jambe, penchez-vous, touchez, puis redressez-vous. À la mi-temps, changez de jambe. Au moins 1,3 seconde entre deux touchers.",
       "turtle": "Sur le dos, relevez le buste, touchez, puis recouchez-vous. Au moins 2,5 secondes entre deux touchers.",
-      "cheetah": "Touchez votre côté, courez jusqu'au mur, touchez-le, revenez et touchez encore votre côté. Au moins 4 secondes entre deux touchers."
+      "cheetah": "Partez du téléphone, courez jusqu'au mur, touchez-le, revenez et touchez votre côté. Au moins 4 secondes entre deux touchers."
     }
   },
   "match": {

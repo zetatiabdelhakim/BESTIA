@@ -1,6 +1,6 @@
 // sound.js: short, warm, physical sounds made with Web Audio, and the recorded voice of the referee.
 
-let audio, out, room, noise;
+let audio, out, room, noise, waiting = 0;
 export const allowed = { sound: true, voice: true, vibration: true };
 
 // Browsers let a page play sound only after the first touch.
@@ -14,7 +14,20 @@ export function unlock() {
     room = new ConvolverNode(audio, { buffer: noiseOf(0.7, t => Math.exp(-t * 9) * (t < 0.008 ? 0.2 : 1)) });
     room.connect(new BiquadFilterNode(audio, { type: "lowpass", frequency: 2600 })).connect(new GainNode(audio, { gain: 0.3 })).connect(out);
   }
-  if (audio?.state !== "running") audio?.resume();
+  if (!audio || audio.state === "running") return void (waiting = 0);
+  waiting ||= performance.now();
+  if (performance.now() - waiting > 1000) { // it doesn't want to come back
+    closeSound();
+    return unlock();
+  }
+  audio.resume().catch(() => {});
+}
+// A phone takes the sound away when people leave the game, and often never gives it back. The next touch makes a new one.
+export function closeSound() {
+  hush();
+  audio?.close().catch(() => {});
+  audio = lips = null;
+  waiting = 0;
 }
 function noiseOf(seconds, volumeAt) {
   const buffer = audio.createBuffer(1, audio.sampleRate * seconds, audio.sampleRate);
@@ -115,7 +128,7 @@ export async function setLanguage(code) {
 }
 function recording(from, id) {
   const [first, length] = from.index[id];
-  return from.ready[id] ??= audio.decodeAudioData(from.bytes.slice(first, first + length));
+  return from.ready[id] ?? audio.decodeAudioData(from.bytes.slice(first, first + length)).then(sound => from.ready[id] = sound);
 }
 
 // Says these sentences at once, instead of what was being said. A number between them is a pause, in seconds.
@@ -129,7 +142,7 @@ export function say(...steps) {
     if (typeof step !== "number") lines.push({ id: step, at: seconds });
     seconds += typeof step === "number" ? step : index[step][2];
   }
-  quietAt = audio.currentTime + seconds;
+  quietAt = performance.now() + seconds * 1000;
   Promise.all(lines.map(({ id }) => recording(pack, id))).then(recordings => {
     if (mine !== sentence) return;
     const start = audio.currentTime + 0.01;
@@ -141,11 +154,11 @@ export function say(...steps) {
       source.start(start + lines[i].at);
       return source;
     });
-  });
+  }).catch(() => {}); // the sound was closed while he was opening his mouth
   return seconds;
 }
-// The seconds until he has finished.
-export const stillSaying = () => audio ? Math.max(0, quietAt - audio.currentTime) : 0;
+// The seconds until he has finished. The clock of the page never stops, even when the phone takes the sound away.
+export const stillSaying = () => Math.max(0, (quietAt - performance.now()) / 1000);
 export function hush() {
   sentence += 1;
   quietAt = 0;

@@ -3,7 +3,7 @@ import { ANIMALS, STRENGTHS, CRAZINESS, MISSIONS, SURPRISES, dealCards, valueOf,
 import { createDuel, raceTarget, catSize } from "./duels.js";
 import { FIGURES, FIGURE_STRENGTHS, playFigure, playDuelScene } from "./figures.js";
 import { watchFloor, holdButton, touchOrHold } from "./touch.js";
-import { allowed, unlock, play, vibrate, say, stillSaying, hush, setLanguage } from "./sound.js";
+import { allowed, unlock, closeSound, play, vibrate, say, stillSaying, hush, setLanguage } from "./sound.js";
 
 const LANGUAGES = { en: "English", fr: "Français", ar: "العربية" };
 const AVATARS = ["lion", "wolf", "eagle", "fox", "owl", "panther", "bull", "horse", "gazelle", "falcon", "shark", "snake"];
@@ -140,8 +140,10 @@ async function pokeCat() {
   await sleep(550);
   drawing.classList.add("peeking");
   await sleep(350);
-  $("story").innerHTML = t(line);
-  say(line);
+  if (!match) { // he says nothing over a match that has just begun
+    $("story").innerHTML = t(line);
+    say(line);
+  }
   await sleep(2600);
   drawing.classList.remove("peeking");
   await sleep(500);
@@ -280,6 +282,8 @@ function openForm(player) {
     const { name, value } = event.target;
     if (name === "all") for (const a of Object.keys(ANIMALS)) form[a].value = value;
     else if (value === "off" && offIn(form) > MOST_OFF) { form[name].value = "easy"; formSays("form.limit"); }
+    // The strength for all is chosen only while all the animals have it.
+    for (const all of form.all) all.checked = Object.keys(ANIMALS).every(a => form[a].value === all.value);
   };
   form.onsubmit = event => { event.preventDefault(); saveForm(form, player); };
   if (!$("form").open) $("form").showModal();
@@ -473,7 +477,7 @@ function setStage(name, content, middle = "") {
   onFingers = null;
 }
 
-const EYES = `<div class="eyes">${`<i class="eye"><i class="iris"></i><i class="pupil"></i><i class="lid up"></i><i class="lid down"></i></i>`.repeat(2)}</div>`;
+const EYES = `<div class="eyes">${`<i class="eye"><i class="iris"></i><i class="pupil"></i><i class="lid upper"></i><i class="lid lower"></i></i>`.repeat(2)}</div>`;
 let looking;
 function look(side, seconds = 0) {
   const eyes = arena.querySelector(".eyes");
@@ -549,8 +553,9 @@ async function startMatch() {
   if (isFirstOfTheEvening() && !await ask(t("match.floor"), [["match.floorDone", true]], "awake")) return;
   enterMatch(saved ? takeBack(saved) : newMatch(players));
 }
+const fillScreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {}); };
 async function enterMatch(beginning) {
-  document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  fillScreen();
   const leaving = new AbortController();
   match = { ...beginning, told: new Set(), favorite: 0, paused: false, left: leaving.signal, leave: () => leaving.abort() };
   $("home").hidden = true;
@@ -798,7 +803,10 @@ async function pickCard(chooser, news, cards, look = "") {
   const chosen = await untilLeft(done => buttons.forEach((button, i) => button.addEventListener("pointerdown", () => { if (!match.paused) done(i); })));
   play("press");
   vibrate(15);
-  buttons.forEach((button, i) => button.classList.add(i === chosen ? "chosen" : "thrown"));
+  // The chosen card comes to the middle. The others turn over again and go out, where they are.
+  const { offsetLeft, offsetWidth, offsetParent } = buttons[chosen];
+  buttons[chosen].style.setProperty("--to-middle", `${offsetParent.offsetWidth / 2 - offsetLeft - offsetWidth / 2}px`);
+  buttons.forEach((button, i) => button.classList.add(i === chosen ? "chosen" : "refused"));
   await wait(0.75);
   return chosen;
 }
@@ -916,7 +924,7 @@ async function playDuel({ animal, game, surprise = null, animals, toWin }) {
   match.duel = duel;
   match.resuming = false;
   for (const side of HALVES) {
-    holdButton(inHalf(side, ".down"), 0.4, () => { if (!match.resuming) duel.down(side); });
+    holdButton(inHalf(side, ".down"), 0.4, () => { if (!match?.paused && !match?.resuming) duel.down(side); });
     for (const button of half(side).querySelectorAll("[data-more]"))
       button.addEventListener("pointerdown", () => { if (!match.paused && !match.resuming) duel.game.answer(duel, side, Number(button.dataset.more)); });
   }
@@ -971,6 +979,14 @@ function measureFloor() {
   if (board) floor.board = { left: board.offsetLeft, top: board.offsetTop, width: board.offsetWidth, height: board.offsetHeight };
   return floor;
 }
+
+// The phone shows its own bars again, or it was turned: the places are measured again.
+addEventListener("resize", () => {
+  if (!match?.duel) return;
+  match.duel.resize(measureFloor());
+  match.duel.mice?.forEach((mouse, side) => { if (mouse) placeMouse(side, mouse); });
+});
+const placeMouse = (side, { x, y }) => { inHalf(side, ".mouse").style.translate = `${x}px ${y}px`; };
 
 // Moves at each frame what moves all the time: the thin line, the spots, the hot mouse, the cat who turns over.
 function follower(duel) {
@@ -1028,10 +1044,10 @@ const DUEL_SHOW = {
     showScores(duel, side);
     if (duel.name === "tug") play("rope", Math.abs(duel.game.lead?.(duel) ?? 0));
   },
-  mouseCame(duel, side, { x, y, toy }) {
+  mouseCame(duel, side, place) {
     const mouse = inHalf(side, ".mouse");
-    mouse.querySelector("use").setAttribute("href", toy ? "#clockwork" : "#mouse");
-    mouse.style.translate = `${x}px ${y}px`;
+    mouse.querySelector("use").setAttribute("href", place.toy ? "#clockwork" : "#mouse");
+    placeMouse(side, place);
     mouse.style.rotate = `${Math.random() * 360}deg`;
     mouse.classList.add("out");
     if (side === 0) play("came");
@@ -1154,6 +1170,7 @@ const DUEL_SHOW = {
     match.favorite = 1 - match.favorite;
     for (const side of HALVES) half(side).style.setProperty("--c", `var(--${match.sides[side].color})`);
     showScores(duel);
+    if (duel.tiles) HALVES.forEach(side => paintTiles(duel, side));
     play("scratch");
     announce("swap", 4.4);
   },
@@ -1365,6 +1382,7 @@ async function showResult(winner) {
 async function pause() {
   if (!match || match.paused) return;
   match.paused = true;
+  arena.querySelector(".reading")?.classList.remove("reading"); // a mission stays secret
   hush();
   for (;;) {
     const answer = await ask(live("match.paused"), [["match.resume", "go"], ["rules.title", "rules"], ["settings.title", "settings"], ["match.leave", "leave"]], "asleep");
@@ -1376,7 +1394,7 @@ async function pause() {
     if (answer === "rules") $("rules").querySelector("details[open]")?.scrollIntoView();
     await new Promise(done => $(answer).addEventListener("close", done, { once: true }));
   }
-  floor.forget();
+  fillScreen();
   match.paused = false;
   if (match.duel) resumeDuel(match.duel);
 }
@@ -1402,8 +1420,11 @@ async function keepAwake() {
   try { awake = await navigator.wakeLock?.request("screen"); } catch { /* the phone keeps its own habits */ }
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) pause();
-  else if (match) keepAwake();
+  if (document.hidden) {
+    pause();
+    floor.forget(); // the phone doesn't always say that the fingers have left
+    closeSound();
+  } else if (match) keepAwake();
 });
 // The Back button of the phone pauses the match, it doesn't leave it.
 addEventListener("popstate", () => {
@@ -1428,8 +1449,8 @@ async function start() {
   useSettings();
   useLanguage(settings.language);
   openCurtain();
-  addEventListener("pointerdown", unlock);
-  addEventListener("keydown", unlock);
+  // Phones don't agree on which of these is a real touch. The sound must be ready before anything answers it.
+  for (const name of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(name, unlock, true);
   for (const button of document.querySelectorAll(".player")) button.addEventListener("click", () => { managing = false; openHouse(Number(button.dataset.slot)); });
   $("home-cat").addEventListener("click", pokeCat);
   $("lengths").addEventListener("change", event => { settings.length = Number(event.target.value); saveSettings(); showHome(); $("lengths").querySelector(":checked").focus(); });
@@ -1437,7 +1458,10 @@ async function start() {
   document.querySelector('[data-open="rules"]').addEventListener("click", () => { showRules(); $("rules").showModal(); });
   document.querySelector('[data-open="settings"]').addEventListener("click", () => { showSettings(); $("settings").showModal(); });
   // A closed page keeps nothing moving, and a touch outside a sheet closes it.
-  for (const dialog of document.querySelectorAll("dialog:not(#note)")) dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  for (const dialog of document.querySelectorAll("dialog:not(#note)")) dialog.addEventListener("click", ({ target, clientX: x, clientY: y }) => {
+    const box = dialog.getBoundingClientRect(); // an empty place inside the sheet belongs to the dialog too
+    if (target === dialog && (x < box.left || x > box.right || y < box.top || y > box.bottom)) dialog.close();
+  });
   $("rules").addEventListener("close", () => { $("rules").innerHTML = ""; });
   $("settings").addEventListener("close", () => { managing = false; });
   navigator.serviceWorker?.register("sw.js").catch(() => {});

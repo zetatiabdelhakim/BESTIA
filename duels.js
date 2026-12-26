@@ -10,6 +10,7 @@
 //   progress(duel)             from 0 to 1, to know when it is half time (time games don't need it)
 //   clear(duel), back(duel)    before and after a break, if something must leave or start again
 //   punish(duel, side)         how one point is taken away, if it isn't only a number
+//   swap(duel)                 what else changes sides with the players
 //
 // The duel tells the page what happens with `duel.emit(name, side, data)`.
 
@@ -298,38 +299,57 @@ export function cellAt({ left, top, width, height }, { columns, rows }, { x, y }
   return column >= 0 && column < columns && row >= 0 && row < rows ? row * columns + column : -1;
 }
 
-// A tile belongs to a player, not to a side. A touch changes its owner, whoever touches it.
+// A tile belongs to a player, not to a side. Each tile that a player takes at home also steals one on the other half,
+// so there is always something to touch until one player has everything.
 const land = {
-  seconds: 30, cells: { columns: 3, rows: 2 },
+  seconds: 30, cells: { columns: 3, rows: 2 }, keep: 3,
   start(duel) {
     const helps = duel.sides.map(s => s.help), stronger = helps[0] >= helps[1] ? 0 : 1, help = helps[stronger];
-    const strongTiles = help > 0.7 ? 4 : help > 0.3 ? 5 : 6;
-    duel.tiles = Array.from({ length: 12 }, (_, i) => i < strongTiles ? stronger : other(stronger));
-    for (let i = 11; i > 0; i--) {
-      const j = Math.floor(duel.rng() * (i + 1));
-      [duel.tiles[i], duel.tiles[j]] = [duel.tiles[j], duel.tiles[i]];
-    }
+    // How many tiles of the other color each half begins with: 6-6 tiles, then 7-5 and 8-4 for the weaker player.
+    const strange = [help > 0.3 ? 4 : 3, help > 0.7 ? 2 : 3];
+    if (stronger) strange.reverse();
+    duel.tiles = both.flatMap(side => {
+      const half = Array.from({ length: 6 }, (_, i) => i < strange[side] ? other(side) : side);
+      for (let i = 5; i > 0; i--) {
+        const j = Math.floor(duel.rng() * (i + 1));
+        [half[i], half[j]] = [half[j], half[i]];
+      }
+      return half;
+    });
     this.count(duel);
   },
-  tick() {},
+  // All 12 tiles, kept for 3 seconds: there is nothing left to play for. During "Freeze!" nobody can answer, so it doesn't count.
+  tick(duel, seconds) {
+    const all = both.find(side => duel.sides[side].score === 12);
+    duel.kept = all === undefined || duel.time < duel.frozenUntil ? 0 : (duel.kept ?? 0) + seconds;
+    if (duel.kept >= this.keep) duel.end(all, "points");
+  },
   count(duel) {
     for (const s of duel.sides) s.score = duel.tiles.filter(owner => owner === s.player).length;
   },
-  turn(duel, tile) {
-    duel.tiles[tile] = other(duel.tiles[tile]);
+  // The numbers of the tiles of this player on one half, or on both.
+  tilesOf: (duel, player, half) => duel.tiles.flatMap((owner, i) => owner === player && (half === undefined || (i < 6 ? 0 : 1) === half) ? [i] : []),
+  turn(duel, ...tiles) {
+    for (const tile of tiles) duel.tiles[tile] = other(duel.tiles[tile]);
+    duel.kept = 0;
     this.count(duel);
-    duel.emit("tile", null, tile);
+    for (const tile of tiles) duel.emit("tile", null, tile);
     for (const side of both) duel.emit("score", side, duel.sides[side].score);
     duel.lastPoint();
   },
   touch(duel, side, point) {
-    const cell = cellAt(duel.floor.board, this.cells, point);
-    if (cell >= 0) this.turn(duel, side * 6 + cell);
+    const cell = cellAt(duel.floor.board, this.cells, point), tile = side * 6 + cell;
+    if (cell < 0) return;
+    if (duel.tiles[tile] === duel.sides[side].player) return this.turn(duel, tile); // given away
+    const theirs = this.tilesOf(duel, duel.sides[other(side)].player, other(side));
+    this.turn(duel, tile, ...(theirs.length ? [theirs[Math.floor(duel.rng() * theirs.length)]] : []));
   },
   punish(duel, side) {
-    const mine = duel.tiles.flatMap((owner, i) => owner === duel.sides[side].player ? [i] : []);
+    const { player } = duel.sides[side], home = this.tilesOf(duel, player, side), mine = home.length ? home : this.tilesOf(duel, player);
     if (mine.length) this.turn(duel, mine[Math.floor(duel.rng() * mine.length)]);
   },
+  // The players run around the phone, and their half goes with them.
+  swap(duel) { duel.tiles.push(...duel.tiles.splice(0, 6)); },
 };
 
 const echo = {
@@ -574,6 +594,13 @@ export function createDuel({ animal, game, surprise = null, sides, floor, animal
       emit("lastPaw");
       paw.start(duel);
     },
+    // The screen can change its size: a phone hides or shows its own bars. Everything keeps its place on the floor.
+    resize(floor) {
+      const kx = floor.width / duel.floor.width, ky = floor.height / duel.floor.height, r = duel.runner;
+      for (const place of [...(duel.mice ?? []), ...(duel.spots ?? []).flatMap(spot => [spot, spot.goal]), r, r?.from, r?.to])
+        if (place) Object.assign(place, { x: place.x * kx, y: place.y * ky });
+      duel.floor = floor;
+    },
     timeLeft: () => duel.game.timeLeft ? duel.game.timeLeft(duel) : duel.game.seconds ? 1 - duel.time / duel.game.seconds : null,
 
     // ---------- Half time and surprises ----------
@@ -603,6 +630,7 @@ export function createDuel({ animal, game, surprise = null, sides, floor, animal
       duel.halfDone = true;
       if (duel.surprise === "swap") {
         duel.sides.reverse();
+        duel.game.swap?.(duel);
         duel.breakFor(SWAP_LASTS);
         emit("swap");
       }
